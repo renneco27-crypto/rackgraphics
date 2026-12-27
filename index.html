@@ -1651,6 +1651,11 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 1080px) {
+      .topbar {
+        background: rgba(0, 0, 0, 0.94);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
       .row-2,
       .row-3,
       .infra-row-3 {
@@ -2383,18 +2388,17 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 
     (function initHero3D() {
       const container = document.getElementById('hero3dCanvasWrap');
       if (!container) return;
 
+      const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 820;
+
       // Use local relative path on http/https; use CORS-enabled GitHub jsDelivr mirror on file:/// so double-clicking index.html works natively!
       const MODEL_BASE = location.protocol === 'file:'
         ? 'https://cdn.jsdelivr.net/gh/renneco27-crypto/rackgraphics@main/assets/models/'
         : 'assets/models/';
-
-      RectAreaLightUniformsLib.init();
 
       const scene = new THREE.Scene();
 
@@ -2408,68 +2412,46 @@
       camera.lookAt(0, -0.35, 0);
 
       const renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isMobile,
         alpha: true,
-        powerPreference: 'high-performance'
+        powerPreference: isMobile ? 'default' : 'high-performance'
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.24;
+      renderer.toneMappingExposure = 1.26;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       container.appendChild(renderer.domElement);
 
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environment = envTex;
-      scene.environmentIntensity = 0.72;
+      scene.environmentIntensity = 0.78;
+      pmrem.dispose();
 
-      // Studio + Neon Physical Lighting Rig
-      const keyLight = new THREE.DirectionalLight(0xf6f4ea, 2.35);
+      // Fast Studio + Neon Physical Lighting Rig (zero RectAreaLights for 60fps mobile WebGL)
+      const keyLight = new THREE.DirectionalLight(0xf6f4ea, 2.4);
       keyLight.position.set(-1.5, 6.5, 4.8);
       scene.add(keyLight);
 
-      const rimTop = new THREE.DirectionalLight(0xd8e2cf, 1.15);
+      const rimTop = new THREE.DirectionalLight(0xd8e2cf, 1.2);
       rimTop.position.set(3.5, 4.2, -3.5);
       scene.add(rimTop);
 
-      const neonRectCenter = new THREE.RectAreaLight(0xc2f510, 8.2, 5.4, 0.38);
-      neonRectCenter.position.set(0.0, -1.26, 0.92);
-      neonRectCenter.lookAt(0.0, -0.35, 0.15);
-      scene.add(neonRectCenter);
-
-      const neonRectLeft = new THREE.RectAreaLight(0xaee80a, 5.2, 2.6, 0.35);
-      neonRectLeft.position.set(-2.3, -1.2, 0.55);
-      neonRectLeft.lookAt(-0.8, -0.45, 0.0);
-      scene.add(neonRectLeft);
-
-      const neonRectRight = new THREE.RectAreaLight(0xbef212, 4.8, 2.6, 0.35);
-      neonRectRight.position.set(2.4, -1.18, 0.65);
-      neonRectRight.lookAt(0.5, -0.45, 0.1);
-      scene.add(neonRectRight);
-
-      const pulsePoint = new THREE.PointLight(0xd4ff1f, 3.6, 9.5, 1.6);
-      pulsePoint.position.set(-0.9, -1.16, 1.25);
-      scene.add(pulsePoint);
+      // Core neon under-glow light (replaces 3 heavy RectAreaLights)
+      const neonUnderLight = new THREE.PointLight(0xc8fa12, 8.5, 11.0, 1.4);
+      neonUnderLight.position.set(0.0, -1.22, 1.05);
+      scene.add(neonUnderLight);
 
       // Dynamic neon reflection light that sweeps across the GPU faces when spun
-      const spinSweepLight = new THREE.PointLight(0xdeff2e, 0.4, 9.0, 1.4);
-      spinSweepLight.position.set(0.6, 0.4, 2.2);
+      const spinSweepLight = new THREE.PointLight(0xe0ff2e, 1.2, 10.0, 1.3);
+      spinSweepLight.position.set(0.6, 0.45, 2.2);
       scene.add(spinSweepLight);
 
-      // Front-upper neon bounce to illuminate brushed metal fins & bevels during spin
-      const gpuNeonBounce = new THREE.RectAreaLight(0xd8ff24, 0.8, 3.8, 1.4);
-      gpuNeonBounce.position.set(0.24, 0.85, 2.4);
-      gpuNeonBounce.lookAt(0.24, -0.68, 0.28);
-      scene.add(gpuNeonBounce);
-
-      const wingLightL = new THREE.PointLight(0xb8ee0e, 4.2, 7.5, 1.5);
-      wingLightL.position.set(-5.2, -0.55, 1.2);
-      scene.add(wingLightL);
-
-      const wingLightR = new THREE.PointLight(0xb8ee0e, 4.2, 7.5, 1.5);
-      wingLightR.position.set(5.2, -0.55, 1.2);
-      scene.add(wingLightR);
+      // Travelling neon arc pulse light
+      const pulsePoint = new THREE.PointLight(0xd4ff1f, 4.2, 9.5, 1.5);
+      pulsePoint.position.set(-0.9, -1.16, 1.25);
+      scene.add(pulsePoint);
 
       // Coded Neon Light Physics (GLSL Energy Arcs + Wet Floor Scatter)
       const neonGroup = new THREE.Group();
@@ -2531,7 +2513,7 @@
 
       function addSweepingRibbon(points, width, coreHex, glowHex, intensity, speed, phase, yOffset = 0) {
         const curve = new THREE.CatmullRomCurve3(points);
-        const segments = 128;
+        const segments = isMobile ? 48 : 72;
         const positions = [];
         const uvs = [];
         const indices = [];
@@ -2595,8 +2577,10 @@
       const mainCurve = addSweepingRibbon(mainArcPoints, 0.13, '#F4FFAC', '#C4F60E', 1.35, 1.7, 0.0, 0.02);
       addSweepingRibbon(mainArcPoints, 0.62, '#B6EE0A', '#4F7A00', 0.46, 1.7, 0.0, 0.01);
       addSweepingRibbon(outerArcPoints, 0.08, '#E6FF84', '#A8E20A', 0.92, 1.3, 1.4, 0.0);
-      addSweepingRibbon(outerArcPoints, 0.48, '#95CC08', '#335200', 0.32, 1.3, 1.4, -0.01);
-      addSweepingRibbon(innerHotPoints, 0.065, '#FAFFD1', '#CEFF1A', 1.25, 2.2, 2.6, 0.04);
+      if (!isMobile) {
+        addSweepingRibbon(outerArcPoints, 0.48, '#95CC08', '#335200', 0.32, 1.3, 1.4, -0.01);
+        addSweepingRibbon(innerHotPoints, 0.065, '#FAFFD1', '#CEFF1A', 1.25, 2.2, 2.6, 0.04);
+      }
 
       const floorGlowMat = new THREE.ShaderMaterial({
         uniforms: {
@@ -2685,6 +2669,7 @@
         normalizeModel(model, 3.85);
         model.traverse((obj) => {
           if (obj.isMesh && obj.material) {
+            obj.material.side = THREE.FrontSide;
             obj.material.envMapIntensity = 1.25;
             if (obj.material.metalness !== undefined) {
               obj.material.metalness = Math.max(obj.material.metalness, 0.72);
@@ -2699,25 +2684,30 @@
         });
         gpuPivot.add(model);
 
-        const mirrorClone = model.clone(true);
-        mirrorClone.traverse((obj) => {
-          if (obj.isMesh && obj.material) {
-            const m = obj.material.clone();
-            m.transparent = true;
-            m.opacity = 0.26;
-            m.depthWrite = false;
-            if (m.color) m.color.multiplyScalar(0.55);
-            obj.material = m;
-          }
-        });
-        gpuMirrorPivot.add(mirrorClone);
+        if (!isMobile) {
+          const mirrorClone = model.clone(true);
+          mirrorClone.traverse((obj) => {
+            if (obj.isMesh && obj.material) {
+              const m = obj.material.clone();
+              m.transparent = true;
+              m.opacity = 0.26;
+              m.depthWrite = false;
+              if (m.color) m.color.multiplyScalar(0.55);
+              obj.material = m;
+            }
+          });
+          gpuMirrorPivot.add(mirrorClone);
+        }
       });
 
       function styleWing(model, targetSize, rotY) {
         normalizeModel(model, targetSize);
         model.rotation.y = rotY;
         model.traverse((obj) => {
-          if (obj.isMesh && obj.material) obj.material.envMapIntensity = 1.35;
+          if (obj.isMesh && obj.material) {
+            obj.material.side = THREE.FrontSide;
+            obj.material.envMapIntensity = 1.35;
+          }
         });
       }
 
@@ -2850,9 +2840,17 @@
       }
       updateCameraFraming();
 
+      let rafId = null;
+      let isHeroVisible = true;
+      let isTabVisible = !document.hidden;
       const clock = new THREE.Clock();
+
       function animate() {
-        requestAnimationFrame(animate);
+        if (!isHeroVisible || !isTabVisible) {
+          rafId = null;
+          return;
+        }
+        rafId = requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
         neonUniforms.uTime.value = t;
 
@@ -2874,9 +2872,11 @@
         currentQuat.slerp(targetQuat, 0.18);
         gpuPivot.quaternion.copy(currentQuat);
 
-        // Accurate horizontal-floor reflection of free 3D orientation
-        gpuMirrorPivot.position.y = -1.86 - hoverY * 0.65;
-        gpuMirrorPivot.quaternion.set(-currentQuat.x, currentQuat.y, -currentQuat.z, currentQuat.w);
+        if (!isMobile) {
+          // Accurate horizontal-floor reflection of free 3D orientation
+          gpuMirrorPivot.position.y = -1.86 - hoverY * 0.65;
+          gpuMirrorPivot.quaternion.set(-currentQuat.x, currentQuat.y, -currentQuat.z, currentQuat.w);
+        }
 
         leftWingPivot.position.x += (wingLeftTargetX - leftWingPivot.position.x) * 0.09;
         rightWingPivot.position.x += (wingRightTargetX - rightWingPivot.position.x) * 0.09;
@@ -2885,12 +2885,9 @@
         const arcT = (Math.sin(t * (0.65 + spinGlow * 1.6)) * 0.5 + 0.5) * 0.64 + 0.18;
         const lp = mainCurve.getPoint(arcT);
         pulsePoint.position.set(lp.x, lp.y - 1.05, lp.z + 0.35);
-        pulsePoint.intensity = 3.6 + Math.sin(t * 2.4) * 0.9 + spinGlow * 11.5;
+        pulsePoint.intensity = 4.2 + Math.sin(t * 2.4) * 0.9 + spinGlow * 12.0;
 
-        neonRectCenter.intensity = 8.2 + Math.sin(t * 1.9) * 1.4 + spinGlow * 15.0;
-        neonRectLeft.intensity = 5.2 + spinGlow * 10.5;
-        neonRectRight.intensity = 4.8 + spinGlow * 10.5;
-        gpuNeonBounce.intensity = 0.8 + spinGlow * 11.0;
+        neonUnderLight.intensity = 8.5 + Math.sin(t * 1.9) * 1.4 + spinGlow * 16.0;
 
         // Orbiting specular neon light that glints off the rotating GPU bevels
         const sweepAngle = t * 2.6 + spinGlow * 4.0;
@@ -2899,21 +2896,42 @@
           -0.2 + Math.sin(sweepAngle * 0.7) * 1.1,
           1.8 + Math.sin(sweepAngle) * 1.2
         );
-        spinSweepLight.intensity = 0.4 + spinGlow * 12.5;
+        spinSweepLight.intensity = 1.2 + spinGlow * 14.0;
 
         // Brighten GPU surface reflectivity & subtle lime neon sheen while spinning
         for (let i = 0; i < gpuMaterials.length; i++) {
           const mat = gpuMaterials[i];
           mat.envMapIntensity = 1.25 + spinGlow * 0.85;
           if (mat.emissive) {
-            mat.emissiveIntensity = spinGlow * 0.24;
+            mat.emissiveIntensity = spinGlow * 0.26;
           }
         }
-        renderer.toneMappingExposure = 1.24 + spinGlow * 0.16;
+        renderer.toneMappingExposure = 1.26 + spinGlow * 0.16;
 
         renderer.render(scene, camera);
       }
-      animate();
+
+      function syncLoop() {
+        if (isHeroVisible && isTabVisible && rafId === null) {
+          clock.getDelta();
+          animate();
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          isHeroVisible = entries[0]?.isIntersecting ?? true;
+          syncLoop();
+        }, { threshold: 0.01 });
+        io.observe(container.closest('.hero-wrap') || container);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        isTabVisible = !document.hidden;
+        syncLoop();
+      });
+
+      syncLoop();
 
       const ro = new ResizeObserver(updateCameraFraming);
       ro.observe(container);
