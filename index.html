@@ -809,7 +809,7 @@
     }
 
     /* --------------------------------------------------
-       5. TRUSTED BY SECTION
+       5. TRUSTED BY SECTION (INFINITE RIGHT-TO-LEFT MARQUEE)
     -------------------------------------------------- */
     .trusted-section {
       padding: 72px 0 36px;
@@ -825,17 +825,42 @@
       margin-bottom: 34px;
     }
 
-    .logos-bar {
+    .logos-marquee {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+    }
+
+    @keyframes logoMarqueeRTL {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    .logos-track {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
+      width: max-content;
+      animation: logoMarqueeRTL 24s linear infinite;
+      will-change: transform;
+    }
+
+    .logos-marquee:hover .logos-track {
+      animation-play-state: paused;
+    }
+
+    .logos-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(48px, 5.5vw, 84px);
+      padding-right: clamp(48px, 5.5vw, 84px);
+      flex-shrink: 0;
     }
 
     .trusted-logo {
       height: auto;
-      max-height: 112px;
+      max-height: 98px;
       object-fit: contain;
       opacity: 0.94;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -846,11 +871,11 @@
       transform: translateY(-2px);
     }
 
-    .logo-nordvek   { width: clamp(170px, 19%, 255px); }
-    .logo-pixelmoss { width: clamp(170px, 19%, 255px); }
-    .logo-fjellton  { width: clamp(155px, 17.5%, 232px); }
-    .logo-kilobyrd  { width: clamp(175px, 19.5%, 260px); }
-    .logo-ostrako   { width: clamp(98px, 11.5%, 150px); max-height: 156px; }
+    .logo-nordvek   { width: 215px; }
+    .logo-pixelmoss { width: 215px; }
+    .logo-fjellton  { width: 196px; }
+    .logo-kilobyrd  { width: 222px; }
+    .logo-ostrako   { width: 128px; max-height: 136px; }
 
     /* --------------------------------------------------
        6A. FULL-WIDTH CHARACTER PANEL (FROM rack-panel.html)
@@ -1150,7 +1175,7 @@
       position: relative;
       border-radius: 16px;
       overflow: hidden;
-      background: var(--lime-card);
+      background: linear-gradient(155deg, #cde00c 0%, #c1d305 62%, #b0c204 100%);
       cursor: pointer;
       text-decoration: none;
       color: #0d1002;
@@ -1159,16 +1184,18 @@
 
     .soldout-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 32px rgba(199, 214, 4, 0.2);
+      box-shadow: 0 12px 32px rgba(199, 214, 4, 0.24);
     }
 
-    .soldout-card img {
+    .soldout-crystal-svg {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      right: -2%;
+      bottom: -2%;
+      width: 82%;
+      height: 76%;
       pointer-events: none;
+      z-index: 1;
+      filter: drop-shadow(-8px -4px 14px rgba(12, 16, 10, 0.22));
     }
 
     .soldout-content {
@@ -1828,15 +1855,26 @@
       </div>
     </section>
 
-    <!-- 5. TRUSTED BY SECTION -->
+    <!-- 5. TRUSTED BY SECTION (RIGHT-TO-LEFT MARQUEE) -->
     <section class="trusted-section">
       <h2 class="trusted-heading">Trusted by teams who build</h2>
-      <div class="logos-bar">
-        <img class="trusted-logo logo-nordvek" src="assets/logo-nordvek-hd.png" alt="Nordvek" />
-        <img class="trusted-logo logo-pixelmoss" src="assets/logo-pixelmoss-hd.png" alt="Pixelmoss" />
-        <img class="trusted-logo logo-fjellton" src="assets/logo-fjellton-hd.png" alt="Fjellton" />
-        <img class="trusted-logo logo-kilobyrd" src="assets/logo-kilobyrd-hd.png" alt="Kilobyrd" />
-        <img class="trusted-logo logo-ostrako" src="assets/logo-ostrako-hd.png" alt="Ostrako" />
+      <div class="logos-marquee">
+        <div class="logos-track">
+          <div class="logos-group">
+            <img class="trusted-logo logo-nordvek" src="assets/logo-nordvek-hd.png" alt="Nordvek" />
+            <img class="trusted-logo logo-pixelmoss" src="assets/logo-pixelmoss-hd.png" alt="Pixelmoss" />
+            <img class="trusted-logo logo-fjellton" src="assets/logo-fjellton-hd.png" alt="Fjellton" />
+            <img class="trusted-logo logo-kilobyrd" src="assets/logo-kilobyrd-hd.png" alt="Kilobyrd" />
+            <img class="trusted-logo logo-ostrako" src="assets/logo-ostrako-hd.png" alt="Ostrako" />
+          </div>
+          <div class="logos-group" aria-hidden="true">
+            <img class="trusted-logo logo-nordvek" src="assets/logo-nordvek-hd.png" alt="" />
+            <img class="trusted-logo logo-pixelmoss" src="assets/logo-pixelmoss-hd.png" alt="" />
+            <img class="trusted-logo logo-fjellton" src="assets/logo-fjellton-hd.png" alt="" />
+            <img class="trusted-logo logo-kilobyrd" src="assets/logo-kilobyrd-hd.png" alt="" />
+            <img class="trusted-logo logo-ostrako" src="assets/logo-ostrako-hd.png" alt="" />
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -1954,7 +1992,48 @@
       </div>
 
       <a href="#contact" class="soldout-card" data-action="engineer">
-        <img src="assets/soldout-bg-hd.png" alt="" />
+        <!-- Crisp Grey-Shadow Geometric Crystal Facets (Pure Vector SVG) -->
+        <svg class="soldout-crystal-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="cGreyDark" x1="120" y1="30" x2="255" y2="250" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2B3028" stop-opacity="0.46"/>
+              <stop offset="100%" stop-color="#141713" stop-opacity="0.62"/>
+            </linearGradient>
+            <linearGradient id="cGreyMid" x1="70" y1="90" x2="240" y2="245" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3C4238" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#1E221C" stop-opacity="0.54"/>
+            </linearGradient>
+            <linearGradient id="cGreyLight" x1="140" y1="45" x2="250" y2="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#585E54" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#2A2F27" stop-opacity="0.44"/>
+            </linearGradient>
+          </defs>
+          <!-- Outer soft grey shadow base facets -->
+          <polygon points="15,260 95,126 174,118 118,260" fill="url(#cGreyMid)"/>
+          <polygon points="118,260 174,118 224,184 188,260" fill="url(#cGreyDark)"/>
+          <!-- Upper primary crystal spire -->
+          <polygon points="174,118 206,36 260,72 224,184" fill="url(#cGreyDark)"/>
+          <polygon points="206,36 260,72 260,152 224,184" fill="url(#cGreyLight)"/>
+          <polygon points="224,184 260,152 260,260 188,260" fill="#171A15" fill-opacity="0.56"/>
+          <!-- Lower-left angular bevels -->
+          <polygon points="58,260 95,126 154,190 118,260" fill="#1D211B" fill-opacity="0.48"/>
+          <polygon points="154,190 174,118 224,184" fill="#464D42" fill-opacity="0.26"/>
+          <!-- Razor-sharp structural grey-white wireframe ridges -->
+          <g stroke="#222620" stroke-opacity="0.55" stroke-width="1.2">
+            <path d="M15 260L95 126L174 118L206 36L260 72"/>
+            <path d="M95 126L154 190L224 184L206 36"/>
+            <path d="M174 118L118 260"/>
+            <path d="M174 118L224 184L188 260"/>
+            <path d="M224 184L260 152"/>
+            <path d="M58 260L154 190"/>
+          </g>
+          <!-- Subtle crisp specular highlight lines on top ridges -->
+          <g stroke="#F0F5D8" stroke-opacity="0.34" stroke-width="0.9">
+            <path d="M206 36L224 184"/>
+            <path d="M95 126L174 118"/>
+            <path d="M154 190L224 184"/>
+          </g>
+        </svg>
         <div class="soldout-content">
           <div class="soldout-title">SOLD OUT?<br />CALL US</div>
           <div class="soldout-bottom">
