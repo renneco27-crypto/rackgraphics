@@ -3281,18 +3281,18 @@
         heroTextCtx.textBaseline = 'middle';
 
         // Kicker: BUILT FOR
-        heroTextCtx.fillStyle = '#c8c6bd';
-        heroTextCtx.font = '500 44px "JetBrains Mono", monospace';
-        heroTextCtx.fillText('B U I L T   F O R', w * 0.5, h * 0.21);
+        heroTextCtx.fillStyle = '#e6e9ec';
+        heroTextCtx.font = '500 50px "JetBrains Mono", monospace';
+        heroTextCtx.fillText('B U I L T   F O R', w * 0.5, h * 0.14);
 
-        // Giant Headline: WHAT'S NEXT.
+        // MASSIVE Headline: WHAT'S NEXT. (pure crisp white, spanning nearly full canvas width behind the GPU)
         heroTextCtx.save();
-        heroTextCtx.shadowColor = 'rgba(0, 0, 0, 0.78)';
-        heroTextCtx.shadowBlur = 46;
-        heroTextCtx.shadowOffsetY = 14;
-        heroTextCtx.fillStyle = '#efece1';
-        heroTextCtx.font = '400 370px "Bebas Neue", "Oswald", sans-serif';
-        heroTextCtx.fillText('WHAT’S NEXT.', w * 0.5, h * 0.58);
+        heroTextCtx.shadowColor = 'rgba(0, 0, 0, 0.82)';
+        heroTextCtx.shadowBlur = 52;
+        heroTextCtx.shadowOffsetY = 16;
+        heroTextCtx.fillStyle = '#ffffff';
+        heroTextCtx.font = '400 475px "Bebas Neue", "Oswald", sans-serif';
+        heroTextCtx.fillText('WHAT’S NEXT.', w * 0.5, h * 0.57);
         heroTextCtx.restore();
         heroTextTex.needsUpdate = true;
       }
@@ -3335,59 +3335,85 @@
         depthTest: true,
         depthWrite: false
       });
-      const heroTextBaseW = 9.4;
-      const heroTextBaseH = 3.52;
+      const heroTextBaseW = 10.6;
+      const heroTextBaseH = 3.98;
       const heroTextMesh = new THREE.Mesh(new THREE.PlaneGeometry(heroTextBaseW, heroTextBaseH), heroTextMat);
-      heroTextMesh.position.set(0, 1.02, -1.65);
+      heroTextMesh.position.set(0, 0.42, -1.65);
       heroTextMesh.renderOrder = 3;
       scene.add(heroTextMesh);
 
-      // PHYSICALLY EXACT PLANAR FLOOR REFLECTION USING THREE.JS OFFICIAL REFLECTOR
-      // Clips strictly to the horizontal floor plane — NEVER pokes above the floor or into the black void!
-      const floorY = -1.14;
-      const reflRes = IS_MOBILE ? 512 : 768;
-      const floorReflector = new Reflector(new THREE.PlaneGeometry(10.4, 5.8), {
-        clipBias: 0.003,
-        textureWidth: reflRes,
-        textureHeight: reflRes,
-        color: 0xe6ece8
-      });
-      floorReflector.rotation.x = -Math.PI / 2;
-      floorReflector.position.set(0, floorY, 0.2);
-      floorReflector.renderOrder = 1;
-      scene.add(floorReflector);
-
-      // Soft dark radial vignette mask just above the Reflector so the floor edges melt into #000000 while keeping the center reflection crisp & visible
-      const floorFadeMat = new THREE.ShaderMaterial({
+      // SOFT, DIFFUSED GPU-ONLY FLOOR REFLECTION (Three.js Reflector with custom blur shader)
+      //  - Isolates ONLY the GPU (hides 3D video panel & text during mirror pass -> ZERO video reflection!)
+      //  - 9-tap Gaussian blur + translucent 0.36 alpha -> looks like a real matte-glossy floor reflection, not a sharp mirror!
+      //  - Full 18x12 transparent floor plane -> NEVER cuts off or fades out the GPU reflection!
+      const floorY = -1.06;
+      const reflRes = IS_MOBILE ? 384 : 512;
+      const gpuFloorReflectorShader = {
+        name: 'GpuFloorReflectorShader',
         uniforms: {
-          uFadeOpacity: { value: 1.0 }
+          color: { value: null },
+          tDiffuse: { value: null },
+          textureMatrix: { value: null }
         },
         vertexShader: `
-          varying vec2 vUv;
+          uniform mat4 textureMatrix;
+          varying vec4 vUv;
           void main() {
-            vUv = uv;
+            vUv = textureMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
           }
         `,
         fragmentShader: `
-          uniform float uFadeOpacity;
-          varying vec2 vUv;
+          uniform vec3 color;
+          uniform sampler2D tDiffuse;
+          varying vec4 vUv;
           void main() {
-            vec2 p = (vUv - 0.5) * 2.0;
-            float r = length(p);
-            float edge = smoothstep(0.58, 0.98, r);
-            float alpha = mix(0.04, 1.0, edge) * uFadeOpacity;
-            gl_FragColor = vec4(0.0, 0.0, 0.0, clamp(alpha, 0.0, 1.0));
+            vec2 uv = vUv.xy / vUv.w;
+            // Soft 9-tap floor diffusion blur (authentic polished dark floor reflection)
+            vec2 px = vec2(0.0042, 0.0068);
+            vec4 c = texture2D(tDiffuse, uv) * 0.24;
+            c += texture2D(tDiffuse, uv + vec2( px.x,  0.0)) * 0.12;
+            c += texture2D(tDiffuse, uv + vec2(-px.x,  0.0)) * 0.12;
+            c += texture2D(tDiffuse, uv + vec2( 0.0,  px.y)) * 0.12;
+            c += texture2D(tDiffuse, uv + vec2( 0.0, -px.y)) * 0.12;
+            c += texture2D(tDiffuse, uv + vec2( px.x,  px.y)) * 0.07;
+            c += texture2D(tDiffuse, uv + vec2(-px.x,  px.y)) * 0.07;
+            c += texture2D(tDiffuse, uv + vec2( px.x, -px.y)) * 0.07;
+            c += texture2D(tDiffuse, uv + vec2(-px.x, -px.y)) * 0.07;
+            if (c.a < 0.01) discard;
+            // Soft translucent floor reflection of ONLY the GPU (zero video, zero hard floor box)
+            gl_FragColor = vec4(c.rgb * color, c.a * 0.38);
           }
-        `,
-        transparent: true,
-        depthWrite: false
+        `
+      };
+      const floorReflector = new Reflector(new THREE.PlaneGeometry(18.0, 12.0), {
+        clipBias: 0.003,
+        textureWidth: reflRes,
+        textureHeight: reflRes,
+        color: 0xd4dcd6,
+        shader: gpuFloorReflectorShader
       });
-      const floorFadeMesh = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 5.9), floorFadeMat);
-      floorFadeMesh.rotation.x = -Math.PI / 2;
-      floorFadeMesh.position.set(0, floorY + 0.006, 0.2);
-      floorFadeMesh.renderOrder = 2;
-      scene.add(floorFadeMesh);
+      floorReflector.material.transparent = true;
+      floorReflector.material.depthWrite = false;
+      floorReflector.rotation.x = -Math.PI / 2;
+      floorReflector.position.set(0, floorY, 0.0);
+      floorReflector.renderOrder = 2;
+
+      // Isolate ONLY the GPU during the Reflector mirror pass (never reflect the video panel or text!)
+      const origReflectorRender = floorReflector.onBeforeRender;
+      floorReflector.onBeforeRender = function (r, s, c) {
+        const prevPanel = videoPanelGroup.visible;
+        const prevText = heroTextMesh.visible;
+        const prevNeon = neonGroup.visible;
+        videoPanelGroup.visible = false;
+        heroTextMesh.visible = false;
+        neonGroup.visible = false;
+        origReflectorRender.call(this, r, s, c);
+        videoPanelGroup.visible = prevPanel;
+        heroTextMesh.visible = prevText;
+        neonGroup.visible = prevNeon;
+      };
+      scene.add(floorReflector);
 
       // ONE SINGLE GPU ASSEMBLY (sits cleanly in front of heroTextMesh at z=0, above floorReflector!)
       const HERO_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, -0.22, 0.0, 'YXZ'));
@@ -3899,17 +3925,17 @@
           videoPanelGroup.scale.set(targetW / panelBaseW, targetH / panelBaseH, 1);
           panelUniforms.uPanelAspect.value = targetW / targetH;
 
-          // Scale 3D WHAT'S NEXT. plane to span huge (~94% of visible width at z=-1.65) right behind the GPU!
+          // Scale 3D WHAT'S NEXT. plane HUGE (~104% of visible width at z=-1.65) right BEHIND the GPU!
           const textDist = 8.8 - (-1.65);
           const textVisW = 2 * textDist * Math.tan(fovRad * 0.5) * aspect;
-          const textScale = Math.max(0.56, Math.min(1.12, (textVisW * 0.96) / heroTextBaseW));
-          heroTextMesh.scale.set(textScale, textScale, 1);
-          heroTextMesh.position.set(0, 1.08, -1.65);
+          const textScale = Math.max(0.62, Math.min(1.26, (textVisW * 1.04) / heroTextBaseW));
+          heroTextMesh.scale.set(textScale, textScale * 1.12, 1);
+          heroTextMesh.position.set(0, 0.44, -1.65);
         } else {
           videoPanelGroup.scale.set(1, 1, 1);
           panelUniforms.uPanelAspect.value = panelBaseW / panelBaseH;
-          heroTextMesh.scale.set(1.06, 1.06, 1);
-          heroTextMesh.position.set(0, 0.92, -1.65);
+          heroTextMesh.scale.set(1.22, 1.26, 1);
+          heroTextMesh.position.set(0, 0.36, -1.65);
         }
 
         // Cache centered hero offset for the bottom-left anchored Deploy CTA button
@@ -4391,11 +4417,9 @@
         const resetOffCam = sm((p - 0.59) / 0.05);
         const explode = clamp(openAmt * (1 - resetOffCam));
 
-        // Physically exact Three.js Reflector floor (active in Hero, Side orbit, Look-Back, AND Return-Home Front!)
+        // Soft GPU-only floor reflection (active in Hero, Side orbit, Look-Back, AND Return-Home Front!)
         const reflStrength = clamp(1 - explode * 1.8);
-        const showReflector = glbLoaded && reflStrength > 0.04;
-        floorReflector.visible = showReflector;
-        floorFadeMesh.visible = showReflector;
+        floorReflector.visible = glbLoaded && reflStrength > 0.04;
 
         // Subtle side rim light during the side look-back before returning home
         sideRimLight.intensity = 1.15 * sm((p - 0.68) / 0.10) * (1 - sm((p - 0.86) / 0.10));
