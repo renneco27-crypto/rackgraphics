@@ -216,7 +216,7 @@
     .hero-teardown-track {
       position: relative;
       width: 100%;
-      height: 390vh;
+      height: 440vh;
       background: #000000;
     }
 
@@ -247,19 +247,15 @@
       pointer-events: none;
     }
 
-    /* Centered Hero Typography Layer with horizon clip masks for slide-down exit */
+    /* Visually hidden (kept in DOM for SEO/a11y); giant BUILT FOR / WHAT'S NEXT. renders as a 3D plane strictly BEHIND the GPU GLB */
     .hero-type-layer {
       position: absolute;
-      left: 50%;
-      top: 25%;
-      transform: translate(-50%, -50%);
-      width: 90%;
-      max-width: 1260px;
-      z-index: 4;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
       pointer-events: none;
       user-select: none;
-      text-align: center;
-      will-change: opacity;
     }
 
     .hero-kicker-mask,
@@ -1983,7 +1979,7 @@
 
     @media (max-width: 820px) {
       .hero-teardown-track {
-        height: 340vh;
+        height: 400vh;
       }
       /* Avoid animating @property conic-gradient borders continuously on mobile GPUs */
       .ship-card::after,
@@ -2892,6 +2888,7 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { Reflector } from 'three/addons/objects/Reflector.js';
 
     const IS_MOBILE = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 820;
     const ASSET_BASE = location.protocol === 'file:'
@@ -3266,13 +3263,51 @@
         attachVideoTexture();
       }
 
-      // Glossy Dark Studio Floor Sheen + Contact Reflection Plane (Desktop + Mobile)
-      const floorSheenUniforms = {
-        uOpacity: { value: 1.0 },
-        uTint: { value: new THREE.Color(0x98b52a) }
+      // GIANT 3D "BUILT FOR / WHAT'S NEXT." TEXT PLANE STRICTLY BEHIND THE GPU GLB (z = -1.65)
+      // Sits in front of the 3D video panel (z = -3.55) and strictly BEHIND the 3D GPU GLB (z = 0)!
+      const heroTextCanvas = document.createElement('canvas');
+      heroTextCanvas.width = 2048;
+      heroTextCanvas.height = 768;
+      const heroTextCtx = heroTextCanvas.getContext('2d');
+      const heroTextTex = new THREE.CanvasTexture(heroTextCanvas);
+      heroTextTex.colorSpace = THREE.SRGBColorSpace;
+      heroTextTex.anisotropy = IS_MOBILE ? 2 : 4;
+
+      function renderHeroTextCanvas() {
+        const w = heroTextCanvas.width;
+        const h = heroTextCanvas.height;
+        heroTextCtx.clearRect(0, 0, w, h);
+        heroTextCtx.textAlign = 'center';
+        heroTextCtx.textBaseline = 'middle';
+
+        // Kicker: BUILT FOR
+        heroTextCtx.fillStyle = '#c8c6bd';
+        heroTextCtx.font = '500 44px "JetBrains Mono", monospace';
+        heroTextCtx.fillText('B U I L T   F O R', w * 0.5, h * 0.21);
+
+        // Giant Headline: WHAT'S NEXT.
+        heroTextCtx.save();
+        heroTextCtx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+        heroTextCtx.shadowBlur = 46;
+        heroTextCtx.shadowOffsetY = 14;
+        heroTextCtx.fillStyle = '#efece1';
+        heroTextCtx.font = '400 370px "Bebas Neue", "Oswald", sans-serif';
+        heroTextCtx.fillText('WHAT’S NEXT.', w * 0.5, h * 0.58);
+        heroTextCtx.restore();
+        heroTextTex.needsUpdate = true;
+      }
+      renderHeroTextCanvas();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(renderHeroTextCanvas);
+      }
+
+      const heroTextUniforms = {
+        uMap: { value: heroTextTex },
+        uSlide: { value: 0.0 },
+        uOpacity: { value: 1.0 }
       };
-      const floorSheenMat = new THREE.ShaderMaterial({
-        uniforms: floorSheenUniforms,
+      const heroTextMat = new THREE.ShaderMaterial({
+        uniforms: heroTextUniforms,
         vertexShader: `
           varying vec2 vUv;
           void main() {
@@ -3281,33 +3316,81 @@
           }
         `,
         fragmentShader: `
+          uniform sampler2D uMap;
+          uniform float uSlide;
           uniform float uOpacity;
-          uniform vec3 uTint;
           varying vec2 vUv;
           void main() {
             if (uOpacity < 0.01) discard;
-            vec2 p = (vUv - 0.5) * 2.0;
-            p.y *= 1.25;
-            float r = length(p);
-            float sheen = exp(-r * r * 3.4) * 0.28;
-            float specLine = exp(-pow(p.y * 2.1, 2.0)) * exp(-p.x * p.x * 2.0) * 0.18;
-            float rim = exp(-pow(r - 0.44, 2.0) * 14.0) * 0.10;
-            vec3 col = mix(vec3(0.36, 0.40, 0.44), uTint, 0.34) * (sheen + specLine + rim);
-            float a = clamp((sheen + specLine + rim) * uOpacity, 0.0, 0.48);
-            gl_FragColor = vec4(col, a);
+            // Slide text DOWN into an invisible horizon clip mask at the bottom of the text box
+            float shiftedY = vUv.y + uSlide * 1.15;
+            if (shiftedY > 1.0 || shiftedY < 0.0) discard;
+            vec4 tex = texture2D(uMap, vec2(vUv.x, shiftedY));
+            float a = tex.a * uOpacity;
+            if (a < 0.01) discard;
+            gl_FragColor = vec4(tex.rgb, a);
           }
         `,
         transparent: true,
-        blending: THREE.AdditiveBlending,
+        depthTest: true,
         depthWrite: false
       });
-      const floorSheen = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 5.4), floorSheenMat);
-      floorSheen.rotation.x = -Math.PI / 2;
-      floorSheen.position.set(0, -1.04, 0);
-      floorSheen.renderOrder = 1;
-      scene.add(floorSheen);
+      const heroTextBaseW = 9.4;
+      const heroTextBaseH = 3.52;
+      const heroTextMesh = new THREE.Mesh(new THREE.PlaneGeometry(heroTextBaseW, heroTextBaseH), heroTextMat);
+      heroTextMesh.position.set(0, 1.02, -1.65);
+      heroTextMesh.renderOrder = 3;
+      scene.add(heroTextMesh);
 
-      // ONE SINGLE GPU ASSEMBLY + ITS FLOOR REFLECTION MIRROR (WORKS ON BOTH DESKTOP & MOBILE!)
+      // PHYSICALLY EXACT PLANAR FLOOR REFLECTION USING THREE.JS OFFICIAL REFLECTOR
+      // Clips strictly to the horizontal floor plane — NEVER pokes above the floor or into the black void!
+      const floorY = -1.24;
+      const reflRes = IS_MOBILE ? 384 : 640;
+      const floorReflector = new Reflector(new THREE.PlaneGeometry(9.6, 5.2), {
+        clipBias: 0.003,
+        textureWidth: reflRes,
+        textureHeight: reflRes,
+        color: 0x4b524d
+      });
+      floorReflector.rotation.x = -Math.PI / 2;
+      floorReflector.position.set(0, floorY, 0.15);
+      floorReflector.renderOrder = 1;
+      scene.add(floorReflector);
+
+      // Soft dark radial vignette mask just above the Reflector so the floor rectangle edges melt seamlessly into #000000
+      const floorFadeMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uFadeOpacity: { value: 1.0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uFadeOpacity;
+          varying vec2 vUv;
+          void main() {
+            vec2 p = (vUv - 0.5) * 2.0;
+            float r = length(p);
+            // Darken toward edges (0 at center -> 1 pure black at edge) + subtle dark tint over mirror
+            float edge = smoothstep(0.32, 0.96, r);
+            float alpha = mix(0.42, 1.0, edge) * uFadeOpacity;
+            gl_FragColor = vec4(0.0, 0.0, 0.0, clamp(alpha, 0.0, 1.0));
+          }
+        `,
+        transparent: true,
+        depthWrite: false
+      });
+      const floorFadeMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.7, 5.3), floorFadeMat);
+      floorFadeMesh.rotation.x = -Math.PI / 2;
+      floorFadeMesh.position.set(0, floorY + 0.006, 0.15);
+      floorFadeMesh.renderOrder = 2;
+      scene.add(floorFadeMesh);
+
+      // ONE SINGLE GPU ASSEMBLY (sits cleanly in front of heroTextMesh at z=0, above floorReflector!)
       const HERO_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, -0.22, 0.0, 'YXZ'));
       const FLAT_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.0, 0.0, 0.0, 'YXZ'));
 
@@ -3319,20 +3402,7 @@
       const glbShellPivot = new THREE.Group();
       gpuAssembly.add(glbShellPivot);
 
-      // Physically exact floor reflection across y = floorY (-1.04):
-      // Parent reflects across Y plane (scale.y = -1); child copies EXACT gpuAssembly offset & quaternion!
-      const gpuMirrorPlane = new THREE.Group();
-      gpuMirrorPlane.position.set(0, -1.04, 0);
-      gpuMirrorPlane.scale.set(1, -1, 1);
-      scene.add(gpuMirrorPlane);
-
-      const gpuMirrorInner = new THREE.Group();
-      gpuMirrorInner.position.set(0, -0.14 - (-1.04), 0);
-      gpuMirrorInner.quaternion.copy(HERO_QUAT);
-      gpuMirrorPlane.add(gpuMirrorInner);
-
       const glbMaterials = [];
-      const mirrorMaterials = [];
       let glbLoaded = false;
 
       gltfLoader.load(MODEL_BASE + 'gpu-blade-opt.glb', (gltf) => {
@@ -3357,24 +3427,6 @@
           }
         });
         glbShellPivot.add(model);
-
-        // Build physically accurate real-time floor reflection clone for BOTH desktop & mobile
-        const mirrorClone = model.clone(true);
-        mirrorClone.traverse((obj) => {
-          if (obj.isMesh && obj.material) {
-            const m = obj.material.clone();
-            m.side = THREE.DoubleSide; // negative parent scale flips triangle winding
-            m.transparent = true;
-            m.opacity = 0.24;
-            m.depthWrite = false;
-            m.envMapIntensity = 0.65;
-            if (m.color) m.color.multiplyScalar(0.55);
-            obj.material = m;
-            obj.renderOrder = 2;
-            mirrorMaterials.push(m);
-          }
-        });
-        gpuMirrorInner.add(mirrorClone);
         glbLoaded = true;
       });
 
@@ -3847,9 +3899,18 @@
           const targetH = Math.min(9.6, Math.max(panelBaseH, visH * 0.78));
           videoPanelGroup.scale.set(targetW / panelBaseW, targetH / panelBaseH, 1);
           panelUniforms.uPanelAspect.value = targetW / targetH;
+
+          // Scale 3D WHAT'S NEXT. plane to span huge (~94% of visible width at z=-1.65) right behind the GPU!
+          const textDist = 8.8 - (-1.65);
+          const textVisW = 2 * textDist * Math.tan(fovRad * 0.5) * aspect;
+          const textScale = Math.max(0.56, Math.min(1.12, (textVisW * 0.96) / heroTextBaseW));
+          heroTextMesh.scale.set(textScale, textScale, 1);
+          heroTextMesh.position.set(0, 1.08, -1.65);
         } else {
           videoPanelGroup.scale.set(1, 1, 1);
           panelUniforms.uPanelAspect.value = panelBaseW / panelBaseH;
+          heroTextMesh.scale.set(1.06, 1.06, 1);
+          heroTextMesh.position.set(0, 0.92, -1.65);
         }
 
         // Cache centered hero offset for the bottom-left anchored Deploy CTA button
@@ -4082,24 +4143,18 @@
       targetScroll = computeScrollProgress();
       smoothScroll = targetScroll;
 
-      // Update Hero DOM overlays (word slide-down behind clip masks, bottom-left CTA dock, 3D video playback)
+      // Update Hero DOM overlays (word slide-down on exit, slide-back-up on return to Front, bottom-left CTA dock & return)
       function updateHeroUI(p) {
         const reduced = REDUCED_MOTION.matches;
 
-        // 1. Words slide DOWN into horizon clip masks and disappear cleanly
-        const tWord = sm(p / 0.12);
-        const tKick = sm((p - 0.01) / 0.10);
-        if (heroHeadline) {
-          const yPct = reduced ? 0 : tWord * 124;
-          const scH = reduced ? 1 : lerp(1, 0.94, tWord);
-          heroHeadline.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0) scale(${scH.toFixed(3)})`;
-          heroHeadline.style.opacity = clamp(1 - tWord * 1.15).toFixed(3);
-        }
-        if (heroKicker) {
-          const yPctK = reduced ? 0 : tKick * 155;
-          heroKicker.style.transform = `translate3d(0, ${yPctK.toFixed(2)}%, 0)`;
-          heroKicker.style.opacity = clamp(1 - tKick * 1.25).toFixed(3);
-        }
+        // 1. 3D "BUILT FOR / WHAT'S NEXT." plane behind GPU slides DOWN on scroll, then slides RIGHT BACK UP when returning to Front!
+        const tWordOut = sm(p / 0.11);
+        const tWordBack = sm((p - 0.77) / 0.11);
+        const tWord = clamp(tWordOut * (1 - tWordBack));
+
+        heroTextUniforms.uSlide.value = reduced ? 0 : tWord;
+        heroTextUniforms.uOpacity.value = clamp(1 - tWord * 1.15);
+        heroTextMesh.visible = heroTextUniforms.uOpacity.value > 0.01;
 
         // 2. Keep 3D VideoTexture playing while hero-teardown track is visible
         if (heroBgVideo) {
@@ -4114,9 +4169,9 @@
           if (shouldPlay && !videoTex) attachVideoTexture();
         }
 
-        // 3. Deploy Node CTA glides smoothly from center-hero -> bottom-left during orbit, then returns to original center when back at Front!
-        const tBtnOut = sm((p - 0.01) / 0.14);
-        const tBtnBack = sm((p - 0.84) / 0.12);
+        // 3. Deploy Node CTA glides smoothly from center-hero -> bottom-left during orbit, then returns to original center by p=0.88!
+        const tBtnOut = sm((p - 0.01) / 0.13);
+        const tBtnBack = sm((p - 0.76) / 0.12);
         const tBtn = clamp(tBtnOut * (1 - tBtnBack));
         if (heroDeployBtn) {
           const inv = 1 - tBtn;
@@ -4125,12 +4180,13 @@
           heroDeployBtn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
         }
 
-        // 4. Specs caption & scroll cue slide down and fade out immediately
-        const tCue = sm(p / 0.08);
+        // 4. Specs caption returns with original Front position; scroll cue fades out after initial scroll
+        const tSpec = clamp(sm(p / 0.08) * (1 - sm((p - 0.79) / 0.09)));
         if (heroSpecsCaption) {
-          heroSpecsCaption.style.opacity = clamp(1 - tCue * 1.2).toFixed(3);
-          heroSpecsCaption.style.transform = `translate3d(0, ${(tCue * 22).toFixed(1)}px, 0)`;
+          heroSpecsCaption.style.opacity = clamp(1 - tSpec * 1.2).toFixed(3);
+          heroSpecsCaption.style.transform = `translate3d(0, ${(tSpec * 22).toFixed(1)}px, 0)`;
         }
+        const tCue = sm(p / 0.08);
         if (heroScrollCue) {
           heroScrollCue.style.opacity = clamp(1 - tCue * 1.4).toFixed(3);
           heroScrollCue.style.transform = `translate3d(-50%, ${(tCue * 18).toFixed(1)}px, 0)`;
@@ -4139,9 +4195,8 @@
 
       // =========================================================================
       // FULL SPHERE_AND_PANEL_ORBIT 3D CAMERA PATH (Stops 0 -> 10, Mapped to Scroll p ∈ [0, 1])
-      //   0: Front -> 1-2: Side -> 3-4: Over Top (Explodes!) -> 5-6: Fly Past (GPU behind camera!)
-      //   -> 7-8: Turn Around & Look Back at Whole GPU -> 9-10: Glide Home to Original Front Position!
-      //   Only AFTER returning to Front (rectangle behind, GPU in front) does the page scroll down!
+      //   Completes full orbit back to Original Front Position by p=0.88 and locks there through p=1.00
+      //   so the page NEVER scrolls to the next section until the camera, GPU, words, and CTA are 100% home!
       // =========================================================================
       const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
       const GPU_CENTER = V3(0, 0.0, 0);
@@ -4159,17 +4214,17 @@
         { p: V3(0.0, 1.35, 8.8),  t: V3(0, -0.06, 0) }       // 10: Back at Original Front Position (rectangle behind, GPU in front!)
       ];
       const CAM_SEGS = [
-        [0, 1, 0.09, 'in'],   // Front -> Orbit
-        [1, 2, 0.09, 'out'],  // Orbit -> Side
-        [2, 3, 0.10, 'in'],   // Side -> Climb Over Top
-        [3, 4, 0.12, 'lin'],  // Climb -> Straight Above (Exploded)
-        [4, 5, 0.10, 'lin'],  // Top -> Flying Past
-        [5, 6, 0.09, 'out'],  // Past -> Beyond (GPU behind camera)
+        [0, 1, 0.08, 'in'],   // Front -> Orbit
+        [1, 2, 0.08, 'out'],  // Orbit -> Side
+        [2, 3, 0.09, 'in'],   // Side -> Climb Over Top
+        [3, 4, 0.11, 'lin'],  // Climb -> Straight Above (Exploded)
+        [4, 5, 0.09, 'lin'],  // Top -> Flying Past
+        [5, 6, 0.08, 'out'],  // Past -> Beyond (GPU behind camera)
         [6, 7, 0.08, 'io'],   // Turning around
-        [7, 8, 0.09, 'out'],  // Looking back at Whole GPU on the Side
-        [8, 9, 0.10, 'in'],   // Gliding home
-        [9, 10, 0.10, 'out'], // Arriving back at Original Front Position
-        [10, 10, 0.04, 'io']  // Clean hold at Original Front Position before scrolling to next section
+        [7, 8, 0.08, 'out'],  // Looking back at Whole GPU on the Side
+        [8, 9, 0.09, 'in'],   // Gliding home
+        [9, 10, 0.10, 'out'], // Arriving back at Original Front Position (p = 0.88)
+        [10, 10, 0.12, 'io']  // Locked hold at Original Front Position (p = 0.88 -> 1.00) before page scrolls down!
       ];
       const CAM_TOTAL = CAM_SEGS.reduce((a, s) => a + s[2], 0);
       const EASE = {
@@ -4247,7 +4302,7 @@
         const t = clock.getElapsedTime();
         neonUniforms.uTime.value = t;
 
-        const scrollAlpha = 1 - Math.exp(-10 * dt);
+        const scrollAlpha = 1 - Math.exp(-16 * dt);
         smoothScroll += (targetScroll - smoothScroll) * scrollAlpha;
         if (Math.abs(targetScroll - smoothScroll) < 0.0005) smoothScroll = targetScroll;
         const p = smoothScroll;
@@ -4335,27 +4390,11 @@
         const resetOffCam = sm((p - 0.59) / 0.05);
         const explode = clamp(openAmt * (1 - resetOffCam));
 
-        // Floor reflection active in Hero, Side orbit, Look-Back, AND Return-Home Front Finale (Desktop + Mobile!)
-        const reflStrength = clamp(1 - explode * 1.6);
-        const floorY = -1.04;
-        floorSheen.position.y = floorY;
-        floorSheen.visible = reflStrength > 0.01;
-        floorSheenUniforms.uOpacity.value = reflStrength;
-
-        gpuMirrorPlane.visible = glbLoaded && reflStrength > 0.01;
-        if (gpuMirrorPlane.visible) {
-          gpuMirrorPlane.position.set(0, floorY, 0);
-          gpuMirrorInner.position.set(
-            gpuAssembly.position.x,
-            gpuAssembly.position.y - floorY,
-            gpuAssembly.position.z
-          );
-          gpuMirrorInner.quaternion.copy(gpuAssembly.quaternion);
-          const mirrorAlpha = 0.24 * reflStrength;
-          for (let i = 0; i < mirrorMaterials.length; i++) {
-            mirrorMaterials[i].opacity = mirrorAlpha;
-          }
-        }
+        // Physically exact Three.js Reflector floor (active in Hero, Side orbit, Look-Back, AND Return-Home Front!)
+        const reflStrength = clamp(1 - explode * 1.8);
+        const showReflector = glbLoaded && reflStrength > 0.04;
+        floorReflector.visible = showReflector;
+        floorFadeMesh.visible = showReflector;
 
         // Subtle side rim light during the side look-back before returning home
         sideRimLight.intensity = 1.15 * sm((p - 0.68) / 0.10) * (1 - sm((p - 0.86) / 0.10));
