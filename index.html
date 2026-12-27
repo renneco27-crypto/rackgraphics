@@ -1498,17 +1498,20 @@
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(90deg, #000000 0%, transparent 4%, transparent 96%, #000000 100%),
-        linear-gradient(180deg, transparent 88%, #000000 100%);
+        linear-gradient(90deg, #000000 0%, transparent 5%, transparent 95%, #000000 100%),
+        linear-gradient(180deg, #000000 0%, transparent 14%, transparent 68%, #000000 100%);
       pointer-events: none;
       z-index: 1;
     }
 
     .edge-photo {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 22%;
       user-select: none;
       pointer-events: none;
     }
@@ -1516,27 +1519,27 @@
     /* Pure-Code HUD Corner Brackets */
     .hud-corner {
       position: absolute;
-      top: 18px;
-      width: 34px;
-      height: 34px;
+      top: clamp(14px, 2.4vw, 24px);
+      width: clamp(24px, 3vw, 34px);
+      height: clamp(24px, 3vw, 34px);
       z-index: 4;
       pointer-events: none;
     }
 
-    .hud-corner.tl { left: 20px; }
-    .hud-corner.tr { right: 20px; transform: scaleX(-1); }
+    .hud-corner.tl { left: clamp(14px, 2.4vw, 24px); }
+    .hud-corner.tr { right: clamp(14px, 2.4vw, 24px); transform: scaleX(-1); }
 
     /* Pure-Code Issue Header */
     .edge-issue-header {
       position: absolute;
-      left: 7.8%;
-      top: 5.5%;
+      left: clamp(20px, 7.8%, 110px);
+      top: clamp(24px, 5.5%, 52px);
       z-index: 4;
-      width: 240px;
+      width: min(240px, 62vw);
       border-top: 1px solid rgba(255, 255, 255, 0.24);
-      padding-top: 14px;
+      padding-top: 12px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(12px, 1.05vw, 15px);
+      font-size: clamp(11px, 1.05vw, 15px);
       font-weight: 600;
       letter-spacing: 0.16em;
       color: #e9ebe4;
@@ -2082,7 +2085,7 @@
       }
       .edge-section {
         aspect-ratio: auto;
-        min-height: 760px;
+        min-height: clamp(560px, 125vw, 760px);
       }
 
       /* 8x H100 blade card: grounded on the studio floor at rest, pops out above
