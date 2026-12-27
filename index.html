@@ -211,88 +211,94 @@
     }
 
     /* --------------------------------------------------
-       2. HERO STAGE (STANDALONE 16:9 LANDSCAPE + 3D GPU + 3D WINGS)
+       2. UNIFIED FULL-VIEWPORT HERO + GPU TEARDOWN STAGE (SINGLE 3D GPU)
     -------------------------------------------------- */
-    .hero-wrap {
-      width: 100%;
-      background: #000000;
+    .hero-teardown-track {
       position: relative;
+      width: 100%;
+      height: 390vh;
+      background: #000000;
+    }
+
+    .hero-teardown-sticky {
+      position: sticky;
+      top: 56px;
+      width: 100%;
+      height: calc(100vh - 56px);
+      height: calc(100dvh - 56px);
+      background: #000000;
       overflow: hidden;
     }
 
-    .hero {
-      position: relative;
-      width: 100%;
-      max-width: 1480px;
-      margin: 0 auto;
-      aspect-ratio: 16 / 9;
-      max-height: 760px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .hero::after {
-      content: "";
+    .hero-bg-layer {
       position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(90deg, #000000 0%, transparent 6%, transparent 94%, #000000 100%),
-        linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 18%, transparent 82%, #000000 100%);
+      width: 1px;
+      height: 1px;
+      opacity: 0;
       pointer-events: none;
-      z-index: 1;
+      overflow: hidden;
     }
 
     .hero-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 1px;
+      height: 1px;
       object-fit: cover;
       user-select: none;
       pointer-events: none;
-      z-index: 0;
     }
 
-    /* Pure-Code Centered Hero Typography Layer (z-index: 2, sits BEHIND the 3D GPU + Wings WebGL stage) */
+    /* Centered Hero Typography Layer with horizon clip masks for slide-down exit */
     .hero-type-layer {
       position: absolute;
       left: 50%;
-      top: 39%;
+      top: 25%;
       transform: translate(-50%, -50%);
-      width: 84%;
-      max-width: 1240px;
-      z-index: 2;
+      width: 90%;
+      max-width: 1260px;
+      z-index: 4;
       pointer-events: none;
       user-select: none;
+      text-align: center;
+      will-change: opacity;
+    }
+
+    .hero-kicker-mask,
+    .hero-headline-mask {
+      overflow: hidden;
+      display: block;
+    }
+
+    .hero-kicker-mask {
+      margin-bottom: 6px;
     }
 
     .hero-kicker {
+      display: inline-block;
       font-family: 'JetBrains Mono', monospace;
       font-size: clamp(11px, 0.95vw, 14px);
       font-weight: 500;
-      letter-spacing: 0.36em;
+      letter-spacing: 0.38em;
       color: #c5c3ba;
       text-transform: uppercase;
-      margin-bottom: 6px;
-      padding-left: 0.5%;
-      text-align: left;
+      will-change: transform, opacity;
     }
 
     .hero-headline {
+      display: block;
       font-family: 'Bebas Neue', 'Oswald', sans-serif;
-      font-size: clamp(92px, 18.2vw, 264px);
+      font-size: clamp(82px, 16.5vw, 248px);
       font-weight: 400;
-      line-height: 0.84;
-      letter-spacing: 0.012em;
+      line-height: 0.86;
+      letter-spacing: 0.015em;
       color: #efece1;
       text-transform: uppercase;
       text-align: center;
       white-space: nowrap;
-      text-shadow: 0 12px 42px rgba(0, 0, 0, 0.72);
+      text-shadow: 0 14px 48px rgba(0, 0, 0, 0.78);
+      will-change: transform, opacity;
     }
 
-    /* Full-Hero Transparent Three.js WebGL Stage (Spinnable 3D GPU + Hover-Only Wings + GLSL Neon Light Physics) */
+    /* Unified Single-GPU Three.js WebGL Stage (Centered Hero -> Lift -> Flat Teardown) */
     .hero-3d-stage {
       position: absolute;
       inset: 0;
@@ -309,33 +315,112 @@
     .hero-controls-layer {
       position: absolute;
       inset: 0;
-      width: 85%;
-      max-width: 1260px;
-      margin: 0 auto;
-      z-index: 5;
+      z-index: 7;
       pointer-events: none;
     }
 
+    /* Deploy Node CTA: anchored at bottom-left final dock; JS transforms it to center-hero at scroll=0 */
     .hero-cta {
       position: absolute;
-      left: 0.4%;
-      bottom: 20.5%;
+      left: 28px;
+      bottom: 24px;
       pointer-events: auto;
-      height: 40px;
-      padding: 0 18px;
-      border-radius: 4px;
-      background: #b9e408;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 6px;
+      background: #c4ee0e;
+      color: #090c02;
       font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 28px rgba(196, 238, 14, 0.28), 0 0 0 1px rgba(217, 246, 25, 0.35);
+      transform-origin: left bottom;
+      will-change: transform, opacity, border-radius, box-shadow;
+      transition: background 0.25s ease, box-shadow 0.25s ease, border-radius 0.25s ease, filter 0.15s ease;
+    }
+
+    .hero-cta .cta-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #0a0d02;
+      opacity: 0;
+      transform: scale(0.4);
+      margin-right: -4px;
+      transition: opacity 0.28s ease, transform 0.28s ease, margin-right 0.28s ease;
+    }
+
+    .hero-cta.is-docked {
+      border-radius: 22px;
+      background: rgba(14, 18, 10, 0.88);
+      color: #e6ff4d;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(196, 238, 14, 0.55), 0 0 20px rgba(196, 238, 14, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hero-cta.is-docked .cta-pulse-dot {
+      opacity: 1;
+      transform: scale(1);
+      margin-right: 2px;
+      background: #c4ee0e;
+      box-shadow: 0 0 10px rgba(196, 238, 14, 0.9);
+    }
+
+    .hero-cta.is-docked:hover {
+      background: #c4ee0e;
+      color: #090c02;
+    }
+
+    .hero-cta.is-docked:hover .cta-pulse-dot {
+      background: #090c02;
+      box-shadow: none;
     }
 
     .hero-specs-caption {
       position: absolute;
-      right: -3.5%;
-      bottom: 4.2%;
+      right: 28px;
+      bottom: 28px;
       font-family: 'JetBrains Mono', monospace;
       font-size: clamp(11px, 0.88vw, 13px);
       color: #a4a8a1;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
+      will-change: transform, opacity;
+    }
+
+    .hero-scroll-cue {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(206, 212, 200, 0.62);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .hero-scroll-cue-bar {
+      width: 1px;
+      height: 22px;
+      background: linear-gradient(180deg, rgba(196, 238, 14, 0.85), transparent);
+      transform-origin: top center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-scroll-cue-bar {
+        animation: scrollCuePulse 2.2s ease-in-out infinite;
+      }
+    }
+
+    @keyframes scrollCuePulse {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.45; }
+      50%      { transform: scaleY(1);    opacity: 1; }
     }
 
     /* --------------------------------------------------
@@ -1805,37 +1890,8 @@
     }
 
     /* --------------------------------------------------
-       2B. DEDICATED END-TO-END GPU TEARDOWN WALKTHROUGH (PARALLELOGRAM HUD + LEADER LINES)
+       2B. UNIFIED GPU TEARDOWN HUD (PARALLELOGRAM CALLOUTS + LEADER LINES)
     -------------------------------------------------- */
-    .drone-scroll-section {
-      position: relative;
-      width: 100%;
-      height: 320vh;
-      background: #000000;
-    }
-
-    .drone-sticky {
-      position: sticky;
-      top: 56px;
-      width: 100%;
-      height: calc(100vh - 56px);
-      height: calc(100dvh - 56px);
-      background: #000000;
-      overflow: hidden;
-    }
-
-    .drone-canvas-wrap {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-    }
-
-    .drone-canvas-wrap canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
     .drone-impact-flash {
       position: absolute;
       inset: 0;
@@ -1849,7 +1905,7 @@
     .drone-hud {
       position: absolute;
       inset: 0;
-      z-index: 6;
+      z-index: 5;
       pointer-events: none;
     }
 
@@ -1943,16 +1999,16 @@
       white-space: nowrap;
     }
 
-    .hud-c-shroud    { top: 14%; left: 3.5%; }
-    .hud-c-turbines  { top: 14%; right: 3.5%; }
-    .hud-c-heatsink  { top: 44%; left: 2.5%; }
-    .hud-c-die       { top: 44%; right: 2.5%; }
-    .hud-c-vrm       { bottom: 14%; left: 3.5%; }
-    .hud-c-backplate { bottom: 14%; right: 3.5%; }
+    .hud-c-shroud    { top: 12%; left: 3.5%; }
+    .hud-c-turbines  { top: 12%; right: 3.5%; }
+    .hud-c-heatsink  { top: 42%; left: 2.5%; }
+    .hud-c-die       { top: 42%; right: 2.5%; }
+    .hud-c-vrm       { bottom: 16%; left: 3.5%; }
+    .hud-c-backplate { bottom: 16%; right: 3.5%; }
 
     @media (max-width: 820px) {
-      .drone-scroll-section {
-        height: 260vh;
+      .hero-teardown-track {
+        height: 340vh;
       }
       /* Avoid animating @property conic-gradient borders continuously on mobile GPUs */
       .ship-card::after,
@@ -1970,7 +2026,7 @@
       .hud-callout-frame {
         padding: 5px 9px 5px 8px;
         transform: skewX(-8deg);
-        min-height: 58px;
+        min-height: 56px;
         display: flex;
         align-items: center;
       }
@@ -1999,12 +2055,12 @@
         white-space: normal;
         line-height: 1.2;
       }
-      .hud-c-shroud    { top: 14px; left: 10px; }
-      .hud-c-turbines  { top: 14px; right: 10px; }
-      .hud-c-heatsink  { top: auto; bottom: 100px; left: 10px; }
-      .hud-c-die       { top: auto; bottom: 100px; right: 10px; }
-      .hud-c-vrm       { bottom: 14px; left: 10px; }
-      .hud-c-backplate { bottom: 14px; right: 10px; }
+      .hud-c-shroud    { top: 12px; left: 10px; }
+      .hud-c-turbines  { top: 12px; right: 10px; }
+      .hud-c-heatsink  { top: auto; bottom: 138px; left: 10px; }
+      .hud-c-die       { top: auto; bottom: 138px; right: 10px; }
+      .hud-c-vrm       { bottom: 64px; left: 10px; }
+      .hud-c-backplate { bottom: 64px; right: 10px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2106,29 +2162,26 @@
       .nav-console {
         font-size: 11.5px;
       }
-      .hero {
-        aspect-ratio: 4 / 3.4;
-        min-height: 350px;
-      }
       .hero-type-layer {
-        top: 29%;
-        width: 92%;
+        top: 28%;
+        width: 94%;
       }
       .hero-headline {
-        font-size: clamp(64px, 19vw, 96px);
-      }
-      .hero-controls-layer {
-        width: 92%;
+        font-size: clamp(64px, 18.5vw, 96px);
       }
       .hero-cta {
-        left: 0;
+        left: 12px;
         bottom: 14px;
-        height: 38px;
-        padding: 0 15px;
+        height: 40px;
+        padding: 0 16px;
         font-size: 13px;
       }
       .hero-specs-caption {
         display: none;
+      }
+      .hero-scroll-cue {
+        bottom: 16px;
+        font-size: 9px;
       }
       .container {
         width: calc(100% - 24px);
@@ -2203,35 +2256,23 @@
     </div>
   </header>
 
-  <!-- 2. STANDALONE HERO STAGE (SCROLLS NORMALLY — DOES NOT LOCK OR MORPH INTO TEARDOWN) -->
-  <section class="hero-wrap">
-    <div class="hero">
-      <video class="hero-img" id="heroBgVideo" autoplay loop muted playsinline preload="metadata" poster="assets/hero-bg-wings.webp" aria-hidden="true">
-        <source src="assets/hero-bg.mp4" type="video/mp4" />
-      </video>
+  <!-- 2. UNIFIED FULL-VIEWPORT HERO + GPU TEARDOWN + SIDE-PROFILE FINALE (SINGLE 3D GPU) -->
+  <section class="hero-teardown-track" id="heroTeardownTrack" aria-label="RACK Bare-Metal GPU Showcase and Hardware Teardown">
+    <div class="hero-teardown-sticky" id="heroTeardownSticky">
+      <div class="hero-bg-layer" id="heroBgLayer" aria-hidden="true">
+        <video class="hero-img" id="heroBgVideo" autoplay loop muted playsinline preload="metadata" poster="assets/hero-bg.webp" aria-hidden="true">
+          <source src="assets/hero-bg.mp4" type="video/mp4" />
+        </video>
+      </div>
 
-      <!-- Centered Pure HTML/CSS Headline (sits at z-index: 2 behind the 3D GPU + Wings) -->
+      <!-- Centered Hero Typography with Horizon Clip Masks (slides cleanly down & vanishes on scroll) -->
       <div class="hero-type-layer" id="heroTypeLayer">
-        <div class="hero-kicker">BUILT FOR</div>
-        <h1 class="hero-headline">WHAT’S NEXT.</h1>
+        <span class="hero-kicker-mask"><span class="hero-kicker" id="heroKicker">BUILT FOR</span></span>
+        <span class="hero-headline-mask"><h1 class="hero-headline" id="heroHeadline">WHAT’S NEXT.</h1></span>
       </div>
 
-      <!-- Interactive Three.js WebGL Stage: Spinnable 3D GPU + Flanking 3D Crystal Wings + Neon Slash -->
+      <!-- ONE Single Three.js WebGL Stage: Centered Hero GPU + Floor Reflection -> Lift -> Forward Teardown -> Fly Past -> Side-Profile Finale -->
       <div class="hero-3d-stage" id="hero3dCanvasWrap" aria-label="Interactive 3D RACK GPU"></div>
-
-      <div class="hero-controls-layer" id="heroControlsLayer">
-        <button type="button" class="cta-lime hero-cta" data-action="deploy">
-          <span>Deploy node</span><span class="arrow">→</span>
-        </button>
-        <div class="hero-specs-caption">Bare metal · Sub-40ms tokens · $0.18 / 1M</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2B. DEDICATED END-TO-END FLAT GPU TEARDOWN WALKTHROUGH (MOTHERBOARD ON TOP, ZERO WOBBLE) -->
-  <section class="drone-scroll-section" id="teardownTrack" aria-label="GPU Hardware Architecture Teardown">
-    <div class="drone-sticky">
-      <div class="drone-canvas-wrap" id="droneCanvasWrap" aria-hidden="true"></div>
       <div class="drone-impact-flash" id="droneImpactFlash" aria-hidden="true"></div>
 
       <!-- Clean Game-Style Parallelogram Component Callouts + Zero-Reflow 3D SVG Leader Lines -->
@@ -2296,6 +2337,18 @@
               <div class="hud-callout-spec">NVLink 900 GB/s · Flow-Through Vent</div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="hero-controls-layer" id="heroControlsLayer">
+        <button type="button" class="cta-lime hero-cta" id="heroDeployBtn" data-action="deploy">
+          <span class="cta-pulse-dot" aria-hidden="true"></span>
+          <span>Deploy node</span><span class="arrow">→</span>
+        </button>
+        <div class="hero-specs-caption" id="heroSpecsCaption">Bare metal · Sub-40ms tokens · $0.18 / 1M</div>
+        <div class="hero-scroll-cue" id="heroScrollCue" aria-hidden="true">
+          <span>Scroll</span>
+          <span class="hero-scroll-cue-bar"></span>
         </div>
       </div>
     </div>
@@ -2892,75 +2945,102 @@
     }
 
     // =========================================================================
-    // 1. STANDALONE HERO 3D STAGE (3D GPU + 3D CRYSTAL WINGS + NEON SLASH BEHIND GLB)
-    //    Scrolls away naturally — does NOT stick, morph, or drag into teardown.
+    // UNIFIED SINGLE-GPU 3D STAGE (ZERO WINGS, ZERO DOUBLE GPU)
+    //  1. Centered Hero GPU + Glossy Floor Reflection (desktop & mobile) + 360° Drag Spin
+    //  2. Scroll Transition: Words slide down into horizon mask, Deploy CTA docks bottom-left, GPU rises up
+    //  3. Straight Forward Exploded Teardown (Real Motherboard PCB on top + 6 Parallelogram Callouts)
+    //  4. Straight Fly-Past: Camera pushes straight past the GPU until it exits behind the camera
+    //  5. Grand Finale: Whole GPU revealed on the side with glossy floor reflection
     // =========================================================================
-    (function initHero3D() {
+    (function initUnifiedGpuStage() {
+      const scrollTrack = document.getElementById('heroTeardownTrack');
       const container = document.getElementById('hero3dCanvasWrap');
-      const heroWrap = container?.closest('.hero-wrap') || container;
+      const heroBgLayer = document.getElementById('heroBgLayer');
       const heroBgVideo = document.getElementById('heroBgVideo');
-      if (!container) return;
+      const heroKicker = document.getElementById('heroKicker');
+      const heroHeadline = document.getElementById('heroHeadline');
+      const heroDeployBtn = document.getElementById('heroDeployBtn');
+      const heroSpecsCaption = document.getElementById('heroSpecsCaption');
+      const heroScrollCue = document.getElementById('heroScrollCue');
+      const leaderSvg = document.getElementById('droneLeaderSvg');
+      const flashEl = document.getElementById('droneImpactFlash');
+      const calloutEls = Array.from(document.querySelectorAll('#droneHud .hud-callout'));
+      if (!scrollTrack || !container) return;
 
-      const scene = new THREE.Scene();
+      const bladeCard = document.getElementById('bladeCard');
+      if (bladeCard) {
+        bladeCard.addEventListener('click', () => bladeCard.classList.toggle('popped'));
+      }
 
       let stageW = container.clientWidth || window.innerWidth;
-      let stageH = Math.max(1, container.clientHeight || 420);
+      let stageH = Math.max(1, container.clientHeight || window.innerHeight - 56);
 
-      const camera = new THREE.PerspectiveCamera(34, stageW / stageH, 0.1, 100);
-      camera.position.set(0, 1.38, 8.6);
-      camera.lookAt(0, -0.35, 0);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(36, stageW / stageH, 0.08, 120);
+      camera.up.set(0, 1, 0);
 
       const renderer = new THREE.WebGLRenderer({
         antialias: !IS_MOBILE,
         alpha: true,
         powerPreference: IS_MOBILE ? 'default' : 'high-performance'
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.35 : 1.75));
       renderer.setSize(stageW, stageH);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.06;
+      renderer.toneMappingExposure = 1.04;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.autoUpdate = false;
       container.appendChild(renderer.domElement);
 
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environment = envTex;
-      scene.environmentIntensity = 0.78;
+      scene.environmentIntensity = 0.68;
       pmrem.dispose();
 
-      // Studio + Wing Rim Lighting
-      const keyLight = new THREE.DirectionalLight(0xf6f4ea, 2.4);
-      keyLight.position.set(-1.5, 6.5, 4.8);
+      // Studio Lighting (Crisp key light with soft shadows + cool top/side rim)
+      const keyLight = new THREE.DirectionalLight(0xf6f4ea, 2.55);
+      keyLight.position.set(2.4, 7.2, 4.2);
+      keyLight.castShadow = false;
+      keyLight.shadow.mapSize.set(IS_MOBILE ? 1024 : 2048, IS_MOBILE ? 1024 : 2048);
+      keyLight.shadow.camera.near = 1.5;
+      keyLight.shadow.camera.far = 18;
+      const sc = 3.2;
+      keyLight.shadow.camera.left = -sc;
+      keyLight.shadow.camera.right = sc;
+      keyLight.shadow.camera.top = sc;
+      keyLight.shadow.camera.bottom = -sc;
+      keyLight.shadow.bias = -0.0003;
+      keyLight.shadow.normalBias = 0.018;
+      keyLight.shadow.radius = 2.0;
       scene.add(keyLight);
 
-      const rimTop = new THREE.DirectionalLight(0xd8e2cf, 1.2);
-      rimTop.position.set(3.5, 4.2, -3.5);
+      const rimTop = new THREE.DirectionalLight(0xcbe0f5, 1.05);
+      rimTop.position.set(-4.2, 4.0, -3.8);
       scene.add(rimTop);
 
-      const wingLightL = new THREE.PointLight(0xb8ee0e, 2.8, 7.5, 1.6);
-      wingLightL.position.set(-5.2, -0.5, 1.4);
-      scene.add(wingLightL);
+      const sideRimLight = new THREE.DirectionalLight(0xd9f619, 0.0);
+      sideRimLight.position.set(-5.5, 1.4, 3.2);
+      scene.add(sideRimLight);
 
-      const wingLightR = new THREE.PointLight(0xb8ee0e, 2.8, 7.5, 1.6);
-      wingLightR.position.set(5.2, -0.5, 1.4);
-      scene.add(wingLightR);
-
-      // Subtle localized specular streak lights for drag spin
+      // Subtle localized specular streak lights for interactive hero drag spin
       const neonUnderLight = new THREE.PointLight(0xc8fa12, 0.0, 4.4, 2.3);
-      neonUnderLight.position.set(0.0, -1.56, 0.90);
+      neonUnderLight.position.set(0.0, -1.46, 0.90);
       scene.add(neonUnderLight);
 
       const spinSweepLight = new THREE.PointLight(0xeaff7a, 0.0, 3.9, 2.2);
-      spinSweepLight.position.set(0.24, -0.25, 1.85);
+      spinSweepLight.position.set(0.0, -0.15, 1.85);
       scene.add(spinSweepLight);
 
       const pulsePoint = new THREE.PointLight(0xdcff4a, 0.0, 3.8, 2.2);
-      pulsePoint.position.set(-0.9, -1.48, 1.25);
+      pulsePoint.position.set(-0.9, -1.38, 1.25);
       scene.add(pulsePoint);
 
-      // Directional Neon Slash strictly BEHIND the GPU GLB (renderOrder = 0, flat on floor plane)
+      // Directional Neon Slash strictly BEHIND the GPU GLB (flat on floor plane)
       const neonGroup = new THREE.Group();
-      neonGroup.position.set(0, -1.62, -1.55);
+      neonGroup.position.set(0, -1.48, -1.35);
       neonGroup.renderOrder = 0;
       scene.add(neonGroup);
 
@@ -3076,28 +3156,83 @@
         new THREE.Vector3(2.80, 0.0, 1.10),
         new THREE.Vector3(4.65, 0.0, -0.35)
       ];
-      const innerHotPoints = [
-        new THREE.Vector3(-3.35, 0.0, -0.30),
-        new THREE.Vector3(-1.85, 0.0, 0.90),
-        new THREE.Vector3(-0.30, 0.0, 1.32),
-        new THREE.Vector3(1.30, 0.0, 1.18),
-        new THREE.Vector3(3.00, 0.0, 0.20)
-      ];
-
       const mainCurve = addSweepingRibbon(mainArcPoints, 0.14, '#F4FFAC', '#C4F60E', 1.35, 1.7, 0.0, 0.015);
       addSweepingRibbon(mainArcPoints, 0.64, '#B6EE0A', '#4F7A00', 0.46, 1.7, 0.0, 0.008);
       addSweepingRibbon(outerArcPoints, 0.085, '#E6FF84', '#A8E20A', 0.92, 1.3, 1.4, 0.004);
-      if (!IS_MOBILE) {
-        addSweepingRibbon(outerArcPoints, 0.48, '#95CC08', '#335200', 0.32, 1.3, 1.4, 0.0);
-        addSweepingRibbon(innerHotPoints, 0.07, '#FAFFD1', '#CEFF1A', 1.25, 2.2, 2.6, 0.02);
+
+      // 3D UPRIGHT VIDEO BACKGROUND PANEL (the rectangle behind the GPU in Sphere_and_panel_orbit)
+      // At p=0 (Front) it fills the hero backdrop; as camera orbits to the Side, it stands upright beside the GPU in true 3D!
+      const videoPanelGroup = new THREE.Group();
+      videoPanelGroup.position.set(0, 1.35, -3.55);
+      scene.add(videoPanelGroup);
+
+      const panelW = 12.2;
+      const panelH = 6.86;
+      const panelD = 0.16;
+
+      const panelTexLoader = new THREE.TextureLoader();
+      const panelFallbackTex = panelTexLoader.load(ASSET_BASE + 'hero-bg.webp');
+      panelFallbackTex.colorSpace = THREE.SRGBColorSpace;
+
+      const panelScreenMat = new THREE.MeshBasicMaterial({
+        map: panelFallbackTex,
+        color: 0xffffff,
+        side: THREE.FrontSide
+      });
+      const panelBodyMat = new THREE.MeshStandardMaterial({
+        color: 0x0b0e12,
+        metalness: 0.82,
+        roughness: 0.34,
+        envMapIntensity: 0.65
+      });
+      const panelBackMat = new THREE.MeshStandardMaterial({
+        color: 0x07090c,
+        metalness: 0.72,
+        roughness: 0.48,
+        envMapIntensity: 0.45
+      });
+
+      const panelSlab = new THREE.Mesh(
+        new THREE.BoxGeometry(panelW, panelH, panelD),
+        [panelBodyMat, panelBodyMat, panelBodyMat, panelBodyMat, panelScreenMat, panelBackMat]
+      );
+      panelSlab.renderOrder = 2;
+      videoPanelGroup.add(panelSlab);
+
+      // Subtle architectural lime hairline frame around the 3D video monolith
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x5c6e14, transparent: true, opacity: 0.42 });
+      const panelEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(panelW + 0.02, panelH + 0.02, panelD + 0.02)), edgeMat);
+      panelEdges.renderOrder = 3;
+      videoPanelGroup.add(panelEdges);
+
+      // Upgrade front screen texture to live VideoTexture as soon as heroBgVideo has decoded frames
+      let videoTex = null;
+      function attachVideoTexture() {
+        if (!heroBgVideo || videoTex) return;
+        if (heroBgVideo.readyState >= 2) {
+          videoTex = new THREE.VideoTexture(heroBgVideo);
+          videoTex.colorSpace = THREE.SRGBColorSpace;
+          videoTex.minFilter = THREE.LinearFilter;
+          videoTex.magFilter = THREE.LinearFilter;
+          videoTex.generateMipmaps = false;
+          panelScreenMat.map = videoTex;
+          panelScreenMat.needsUpdate = true;
+        }
+      }
+      if (heroBgVideo) {
+        heroBgVideo.addEventListener('loadeddata', attachVideoTexture);
+        heroBgVideo.addEventListener('playing', attachVideoTexture);
+        heroBgVideo.play().catch(() => {});
+        attachVideoTexture();
       }
 
-      const floorGlowMat = new THREE.ShaderMaterial({
-        uniforms: {
-          uTime: neonUniforms.uTime,
-          uSpinBoost: neonUniforms.uSpinBoost,
-          uSlashReveal: neonUniforms.uSlashReveal
-        },
+      // Glossy Dark Studio Floor Sheen + Contact Reflection Plane (Desktop + Mobile)
+      const floorSheenUniforms = {
+        uOpacity: { value: 1.0 },
+        uTint: { value: new THREE.Color(0x98b52a) }
+      };
+      const floorSheenMat = new THREE.ShaderMaterial({
+        uniforms: floorSheenUniforms,
         vertexShader: `
           varying vec2 vUv;
           void main() {
@@ -3106,484 +3241,53 @@
           }
         `,
         fragmentShader: `
-          uniform float uTime;
-          uniform float uSpinBoost;
-          uniform float uSlashReveal;
+          uniform float uOpacity;
+          uniform vec3 uTint;
           varying vec2 vUv;
           void main() {
-            if (uSlashReveal < 0.005) discard;
+            if (uOpacity < 0.01) discard;
             vec2 p = (vUv - 0.5) * 2.0;
-            p.x *= 0.85;
+            p.y *= 1.25;
             float r = length(p);
-            float pool = exp(-r * r * 3.4);
-            float ring = exp(-pow(r - 0.58, 2.0) * 22.0) * 0.36;
-            float breathe = 0.88 + 0.12 * sin(uTime * 1.8);
-            vec3 col = vec3(0.54, 0.78, 0.04) * (pool * 0.36 + ring) * breathe * (0.65 + uSpinBoost * 0.45);
-            float a = clamp((pool * 0.28 + ring * 0.42) * breathe * uSlashReveal, 0.0, 0.55);
+            float sheen = exp(-r * r * 3.4) * 0.28;
+            float specLine = exp(-pow(p.y * 2.1, 2.0)) * exp(-p.x * p.x * 2.0) * 0.18;
+            float rim = exp(-pow(r - 0.44, 2.0) * 14.0) * 0.10;
+            vec3 col = mix(vec3(0.36, 0.40, 0.44), uTint, 0.34) * (sheen + specLine + rim);
+            float a = clamp((sheen + specLine + rim) * uOpacity, 0.0, 0.48);
             gl_FragColor = vec4(col, a);
           }
         `,
         transparent: true,
         blending: THREE.AdditiveBlending,
-        depthTest: false,
         depthWrite: false
       });
-      const floorPool = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 3.6), floorGlowMat);
-      floorPool.rotation.x = -Math.PI / 2;
-      floorPool.position.set(0, -0.02, 0.55);
-      floorPool.renderOrder = 0;
-      neonGroup.add(floorPool);
+      const floorSheen = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 5.4), floorSheenMat);
+      floorSheen.rotation.x = -Math.PI / 2;
+      floorSheen.position.set(0, -1.04, 0);
+      floorSheen.renderOrder = 1;
+      scene.add(floorSheen);
 
-      // Center GPU + Desktop Mirror Reflection
-      const INITIAL_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.14, -0.30, 0.0, 'YXZ'));
-      const gpuPivot = new THREE.Group();
-      gpuPivot.position.set(0.24, -0.52, 0.28);
-      gpuPivot.quaternion.copy(INITIAL_QUAT);
-      scene.add(gpuPivot);
+      // ONE SINGLE GPU ASSEMBLY + ITS FLOOR REFLECTION MIRROR (WORKS ON BOTH DESKTOP & MOBILE!)
+      const HERO_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, -0.22, 0.0, 'YXZ'));
+      const FLAT_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.0, 0.0, 0.0, 'YXZ'));
 
-      const gpuMirrorPivot = new THREE.Group();
-      gpuMirrorPivot.position.set(0.24, -2.18, 0.28);
-      gpuMirrorPivot.scale.set(1, -0.65, 1);
-      gpuMirrorPivot.quaternion.set(-INITIAL_QUAT.x, INITIAL_QUAT.y, -INITIAL_QUAT.z, INITIAL_QUAT.w);
-      scene.add(gpuMirrorPivot);
-
-      // Flanking 3D Crystal Wings (ALWAYS visible on both desktop and mobile!)
-      let wingBaseX = 5.45;
-      let wingLeftTargetX = -wingBaseX;
-      let wingRightTargetX = wingBaseX;
-      const leftWingPivot = new THREE.Group();
-      const rightWingPivot = new THREE.Group();
-      leftWingPivot.position.set(-wingBaseX, -0.25, -0.45);
-      rightWingPivot.position.set(wingBaseX, -0.25, -0.45);
-      scene.add(leftWingPivot, rightWingPivot);
-
-      function styleWing(model, targetSize, rotY) {
-        normalizeModel(model, targetSize);
-        model.rotation.y = rotY;
-        model.traverse((obj) => {
-          if (obj.isMesh && obj.material) {
-            obj.renderOrder = 4;
-            obj.material.envMapIntensity = 1.35;
-          }
-        });
-      }
-
-      gltfLoader.load(MODEL_BASE + 'wing-a-opt.glb', (gltf) => {
-        const wingL = gltf.scene;
-        styleWing(wingL, 3.2, 0.34);
-        leftWingPivot.add(wingL);
-      });
-
-      gltfLoader.load(MODEL_BASE + 'wing-b-opt.glb', (gltf) => {
-        const wingR = gltf.scene;
-        styleWing(wingR, 3.2, -0.34);
-        rightWingPivot.add(wingR);
-      });
-
-      gltfLoader.load(MODEL_BASE + 'gpu-blade-opt.glb', (gltf) => {
-        const model = gltf.scene;
-        normalizeModel(model, 3.85);
-        model.traverse((obj) => {
-          if (obj.isMesh && obj.material) {
-            obj.renderOrder = 5;
-            obj.material.side = THREE.FrontSide;
-            obj.material.envMapIntensity = 1.1;
-            if (obj.material.metalness !== undefined) {
-              obj.material.metalness = Math.max(obj.material.metalness, 0.78);
-              obj.material.roughness = Math.min(obj.material.roughness, 0.30);
-            }
-            if (obj.material.emissive) {
-              obj.material.emissive.setHex(0x000000);
-              obj.material.emissiveIntensity = 0.0;
-            }
-          }
-        });
-        gpuPivot.add(model);
-
-        if (!IS_MOBILE) {
-          const mirrorClone = model.clone(true);
-          mirrorClone.traverse((obj) => {
-            if (obj.isMesh && obj.material) {
-              const m = obj.material.clone();
-              m.transparent = true;
-              m.opacity = 0.22;
-              m.depthWrite = false;
-              if (m.color) m.color.multiplyScalar(0.5);
-              obj.material = m;
-              obj.renderOrder = 2;
-            }
-          });
-          gpuMirrorPivot.add(mirrorClone);
-        }
-      });
-
-      function updateHeroFraming() {
-        stageW = container.clientWidth || window.innerWidth;
-        stageH = Math.max(1, container.clientHeight || 420);
-        const aspect = stageW / stageH;
-        camera.aspect = aspect;
-        if (aspect < 1.35) {
-          const extraZ = (1.35 - aspect) * 4.4;
-          camera.position.set(0, 1.32, 8.6 + extraZ);
-          camera.lookAt(0, -0.42, 0);
-          wingBaseX = 3.55;
-          leftWingPivot.scale.setScalar(0.76);
-          rightWingPivot.scale.setScalar(0.76);
-          leftWingPivot.position.set(-wingBaseX, -0.25, -0.55);
-          rightWingPivot.position.set(wingBaseX, -0.25, -0.55);
-          gpuPivot.position.x = 0.0;
-          gpuMirrorPivot.position.x = 0.0;
-        } else {
-          camera.position.set(0, 1.38, 8.6);
-          camera.lookAt(0, -0.35, 0);
-          wingBaseX = 6.05;
-          leftWingPivot.scale.setScalar(1.0);
-          rightWingPivot.scale.setScalar(1.0);
-          leftWingPivot.position.set(-wingBaseX, -0.25, -0.45);
-          rightWingPivot.position.set(wingBaseX, -0.25, -0.45);
-          gpuPivot.position.x = 0.24;
-          gpuMirrorPivot.position.x = 0.24;
-        }
-        wingLeftTargetX = -wingBaseX;
-        wingRightTargetX = wingBaseX;
-        camera.updateProjectionMatrix();
-        renderer.setSize(stageW, stageH);
-      }
-      updateHeroFraming();
-
-      // Interactive 360° GPU drag spin + directional neon slash + hover-only wing glide
-      let isDragging = false;
-      let dragStartInVerticalBox = false;
-      let touchMode = 'none'; // 'none' | 'pending' | 'spin' | 'scroll'
-      let startX = 0, startY = 0;
-      let lastX = 0, lastY = 0;
-      let velY = 0, velX = 0;
-      let spinGlow = 0, slashReveal = 0, revealProg = 0, swipeDir = 0;
-      const targetQuat = INITIAL_QUAT.clone();
-      const currentQuat = INITIAL_QUAT.clone();
-      const WORLD_X = new THREE.Vector3(1, 0, 0);
-      const WORLD_Y = new THREE.Vector3(0, 1, 0);
-      const qDeltaX = new THREE.Quaternion();
-      const qDeltaY = new THREE.Quaternion();
-
-      function applyTrackballDelta(rotY, rotX) {
-        if (Math.abs(rotY) > 1e-6) {
-          qDeltaY.setFromAxisAngle(WORLD_Y, rotY);
-          targetQuat.premultiply(qDeltaY);
-        }
-        if (Math.abs(rotX) > 1e-6) {
-          qDeltaX.setFromAxisAngle(WORLD_X, rotX);
-          targetQuat.premultiply(qDeltaX);
-        }
-        targetQuat.normalize();
-      }
-
-      // Wide horizontal spin hitbox (original) vs very small vertical tilt hitbox
-      function isPointerOverGPU(clientX, clientY) {
-        const rect = container.getBoundingClientRect();
-        const nx = (clientX - rect.left) / rect.width;
-        const ny = (clientY - rect.top) / rect.height;
-        return nx >= 0.18 && nx <= 0.82 && ny >= 0.24 && ny <= 0.96;
-      }
-
-      function isPointerInSmallVerticalBox(clientX, clientY) {
-        const rect = container.getBoundingClientRect();
-        const nx = (clientX - rect.left) / rect.width;
-        const ny = (clientY - rect.top) / rect.height;
-        return nx >= 0.38 && nx <= 0.62 && ny >= 0.48 && ny <= 0.62;
-      }
-
-      container.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
-        const tx = e.touches[0].clientX;
-        const ty = e.touches[0].clientY;
-        if (isPointerOverGPU(tx, ty)) {
-          touchMode = 'pending';
-          startX = lastX = tx;
-          startY = lastY = ty;
-          dragStartInVerticalBox = isPointerInSmallVerticalBox(tx, ty);
-        } else {
-          touchMode = 'scroll';
-        }
-      }, { passive: true });
-
-      container.addEventListener('touchmove', (e) => {
-        if (e.touches.length !== 1) return;
-        const tx = e.touches[0].clientX;
-        const ty = e.touches[0].clientY;
-        if (touchMode === 'pending') {
-          const adx = Math.abs(tx - startX);
-          const ady = Math.abs(ty - startY);
-          if (adx > 4 || ady > 4) {
-            if (adx > ady * 1.15) {
-              touchMode = 'spin';
-              isDragging = true;
-              if (slashReveal < 0.08) { revealProg = 0; swipeDir = 0; }
-            } else if (dragStartInVerticalBox) {
-              touchMode = 'spin';
-              isDragging = true;
-            } else {
-              // Let vertical page scroll pass right through!
-              touchMode = 'scroll';
-              isDragging = false;
-            }
-          }
-        }
-        if (touchMode === 'spin') {
-          e.preventDefault();
-        }
-      }, { passive: false });
-
-      container.addEventListener('touchend', () => { touchMode = 'none'; isDragging = false; }, { passive: true });
-      container.addEventListener('touchcancel', () => { touchMode = 'none'; isDragging = false; }, { passive: true });
-
-      container.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'touch') return; // handled above with directional lock
-        if (!isPointerOverGPU(e.clientX, e.clientY)) return;
-        isDragging = true;
-        dragStartInVerticalBox = isPointerInSmallVerticalBox(e.clientX, e.clientY);
-        lastX = e.clientX;
-        lastY = e.clientY;
-        if (slashReveal < 0.08) {
-          revealProg = 0;
-          swipeDir = 0;
-        }
-        container.style.cursor = 'grabbing';
-        container.setPointerCapture(e.pointerId);
-      });
-
-      container.addEventListener('pointermove', (e) => {
-        const rect = container.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
-        if (!IS_MOBILE) {
-          if (nx < 0.25) {
-            wingLeftTargetX = -wingBaseX - 0.30;
-            wingRightTargetX = wingBaseX;
-          } else if (nx > 0.75) {
-            wingRightTargetX = wingBaseX + 0.30;
-            wingLeftTargetX = -wingBaseX;
-          } else {
-            const offset = (nx - 0.5) * 0.24;
-            wingLeftTargetX = -wingBaseX + offset;
-            wingRightTargetX = wingBaseX + offset;
-          }
-        }
-        if (isDragging) {
-          const dx = e.clientX - lastX;
-          const dy = e.clientY - lastY;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          velY = dx * 0.0095;
-          velX = dragStartInVerticalBox ? dy * 0.0095 : 0;
-          applyTrackballDelta(velY, velX);
-          const span = Math.max(180, stageW * 0.55);
-          if (Math.abs(dx) > 0.8) {
-            const step = dx / span;
-            if (swipeDir === 0) swipeDir = dx > 0 ? 1.0 : -1.0;
-            revealProg += step * swipeDir;
-            if (revealProg < 0) {
-              swipeDir = -swipeDir;
-              revealProg = Math.min(1.05, -revealProg);
-            } else {
-              revealProg = Math.min(1.05, revealProg);
-            }
-            if (revealProg > 0.01) {
-              slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
-            }
-          } else if (dragStartInVerticalBox && Math.abs(dy) > 1.0 && swipeDir !== 0) {
-            revealProg = Math.min(1.05, revealProg + Math.abs(dy) / (span * 1.4));
-            slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
-          }
-        } else {
-          container.style.cursor = isPointerOverGPU(e.clientX, e.clientY) ? 'grab' : 'default';
-        }
-      });
-
-      function endDrag() {
-        if (!isDragging) return;
-        isDragging = false;
-        container.style.cursor = 'grab';
-      }
-      container.addEventListener('pointerup', endDrag);
-      container.addEventListener('pointercancel', endDrag);
-      container.addEventListener('pointerleave', () => {
-        endDrag();
-        wingLeftTargetX = -wingBaseX;
-        wingRightTargetX = wingBaseX;
-      });
-
-      let rafId = null;
-      let isVisible = true;
-      let isTabVisible = !document.hidden;
-      let lastNow = performance.now();
-      const clock = new THREE.Clock();
-
-      function animate(now) {
-        if (!isVisible || !isTabVisible) { rafId = null; return; }
-        rafId = requestAnimationFrame(animate);
-        const dt = Math.min(0.05, ((now || performance.now()) - lastNow) / 1000);
-        lastNow = now || performance.now();
-        const t = clock.getElapsedTime();
-        neonUniforms.uTime.value = t;
-
-        if (!isDragging) {
-          applyTrackballDelta(velY, velX);
-          const dragDamp = Math.pow(0.945, dt * 60);
-          velY *= dragDamp;
-          velX *= dragDamp;
-          if (swipeDir !== 0 && Math.abs(velY) > 0.002) {
-            revealProg = Math.min(1.05, revealProg + Math.abs(velY) * 0.32);
-          }
-        }
-        currentQuat.slerp(targetQuat, 1 - Math.exp(-12 * dt));
-        gpuPivot.quaternion.copy(currentQuat);
-
-        const hoverY = REDUCED_MOTION.matches ? 0 : Math.sin(t * 1.55) * 0.03;
-        gpuPivot.position.y = -0.52 + hoverY;
-
-        if (!IS_MOBILE) {
-          gpuMirrorPivot.position.y = -2.18 - hoverY * 0.65;
-          gpuMirrorPivot.quaternion.set(-currentQuat.x, currentQuat.y, -currentQuat.z, currentQuat.w);
-        }
-
-        const wingAlpha = 1 - Math.exp(-6 * dt);
-        leftWingPivot.position.x += (wingLeftTargetX - leftWingPivot.position.x) * wingAlpha;
-        rightWingPivot.position.x += (wingRightTargetX - rightWingPivot.position.x) * wingAlpha;
-
-        const angularSpeed = Math.hypot(velX, velY);
-        const spinEnergy = Math.min(1.0, angularSpeed * 22.0);
-        spinGlow += (spinEnergy - spinGlow) * (spinEnergy > spinGlow ? 0.18 : 0.045);
-        if (!isDragging && angularSpeed < 0.004) {
-          slashReveal += (0.0 - slashReveal) * 0.032;
-          if (slashReveal < 0.012) { slashReveal = 0; revealProg = 0; swipeDir = 0; }
-        }
-        const activeDir = swipeDir === 0 ? 1.0 : swipeDir;
-        neonUniforms.uSpinBoost.value = spinGlow;
-        neonUniforms.uSlashReveal.value = slashReveal;
-        neonUniforms.uSwipeDir.value = activeDir;
-        neonUniforms.uRevealProg.value = revealProg;
-
-        const clampedProg = Math.min(1.0, Math.max(0.0, revealProg));
-        const arcT = activeDir >= 0 ? clampedProg : (1.0 - clampedProg);
-        const lp = mainCurve.getPoint(Math.min(0.95, Math.max(0.05, arcT)));
-        pulsePoint.position.set(lp.x * 0.65, -1.25, lp.z + 0.35);
-        pulsePoint.intensity = slashReveal * (2.6 + spinGlow * 2.4);
-        neonUnderLight.intensity = slashReveal * (1.5 + spinGlow * 1.1);
-        const streakX = activeDir >= 0 ? -1.6 + clampedProg * 3.4 : 1.8 - clampedProg * 3.4;
-        spinSweepLight.position.set(streakX, -0.15, 1.75);
-        spinSweepLight.intensity = slashReveal * (2.4 + spinGlow * 2.2);
-
-        renderer.render(scene, camera);
-      }
-
-      function syncLoop() {
-        const active = isVisible && isTabVisible;
-        if (heroBgVideo) {
-          if (active) heroBgVideo.play().catch(() => {});
-          else heroBgVideo.pause();
-        }
-        if (active && rafId === null) {
-          lastNow = performance.now();
-          clock.getDelta();
-          animate(lastNow);
-        }
-      }
-
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver((entries) => {
-          isVisible = entries[0]?.isIntersecting ?? true;
-          syncLoop();
-        }, { threshold: 0.01 });
-        io.observe(heroWrap);
-      }
-      document.addEventListener('visibilitychange', () => {
-        isTabVisible = !document.hidden;
-        syncLoop();
-      });
-
-      const ro = new ResizeObserver(updateHeroFraming);
-      ro.observe(container);
-      syncLoop();
-
-      const bladeCard = document.getElementById('bladeCard');
-      if (bladeCard) {
-        bladeCard.addEventListener('click', () => bladeCard.classList.toggle('popped'));
-      }
-    })();
-
-    // =========================================================================
-    // 2. DEDICATED END-TO-END FLAT GPU TEARDOWN WALKTHROUGH
-    //    - Oriented flat lengthwise (small widths front/back along Z, long sides left/right)
-    //    - Camera glides straight end-to-end with ZERO wobble / ZERO roll / ZERO shake
-    //    - Explodes as you walk past, with the REAL MOTHERBOARD PCB ON TOP (unobstructed!)
-    // =========================================================================
-    (function initTeardownWalkthrough() {
-      const scrollTrack = document.getElementById('teardownTrack');
-      const container = document.getElementById('droneCanvasWrap');
-      const leaderSvg = document.getElementById('droneLeaderSvg');
-      const flashEl = document.getElementById('droneImpactFlash');
-      const calloutEls = Array.from(document.querySelectorAll('#droneHud .hud-callout'));
-      if (!scrollTrack || !container) return;
-
-      let stageW = container.clientWidth || window.innerWidth;
-      let stageH = Math.max(1, container.clientHeight || window.innerHeight - 56);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, stageW / stageH, 0.08, 120);
-      camera.up.set(0, 1, 0);
-
-      const renderer = new THREE.WebGLRenderer({
-        antialias: !IS_MOBILE,
-        alpha: true,
-        powerPreference: IS_MOBILE ? 'default' : 'high-performance'
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 1.75));
-      renderer.setSize(stageW, stageH);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.98;
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      container.appendChild(renderer.domElement);
-
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environment = envTex;
-      scene.environmentIntensity = 0.34;
-      pmrem.dispose();
-
-      // Crisp moody studio lighting casting clear soft shadows across the top PCB & heatsink fins
-      const keyLight = new THREE.DirectionalLight(0xf6f4ea, 2.55);
-      keyLight.position.set(2.8, 7.2, 3.6);
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(IS_MOBILE ? 1024 : 2048, IS_MOBILE ? 1024 : 2048);
-      keyLight.shadow.camera.near = 1.5;
-      keyLight.shadow.camera.far = 18;
-      const sc = 3.2;
-      keyLight.shadow.camera.left = -sc;
-      keyLight.shadow.camera.right = sc;
-      keyLight.shadow.camera.top = sc;
-      keyLight.shadow.camera.bottom = -sc;
-      keyLight.shadow.bias = -0.0003;
-      keyLight.shadow.normalBias = 0.018;
-      keyLight.shadow.radius = 2.0;
-      scene.add(keyLight);
-
-      const rimTop = new THREE.DirectionalLight(0xc4daf2, 0.82);
-      rimTop.position.set(-4.5, 4.2, -4.0);
-      scene.add(rimTop);
-
-      // Flat GPU Assembly rotated 90° around Y:
-      // - Small widths (4.3 units) face FRONT (+Z) and BACK (-Z) (point end to point end)
-      // - Long sides (10.2 units) run lengthwise along Z (left/right sides of viewer)
       const gpuAssembly = new THREE.Group();
-      gpuAssembly.rotation.y = Math.PI / 2;
+      gpuAssembly.position.set(0, -0.14, 0);
+      gpuAssembly.quaternion.copy(HERO_QUAT);
       scene.add(gpuAssembly);
 
       const glbShellPivot = new THREE.Group();
       gpuAssembly.add(glbShellPivot);
 
+      // Floor reflection pivot (real inverted mirror of the GPU GLB, enabled on BOTH desktop and mobile!)
+      const gpuMirrorPivot = new THREE.Group();
+      gpuMirrorPivot.position.set(0, -1.52, 0);
+      gpuMirrorPivot.scale.set(1, -0.60, 1);
+      gpuMirrorPivot.quaternion.set(-HERO_QUAT.x, HERO_QUAT.y, -HERO_QUAT.z, HERO_QUAT.w);
+      scene.add(gpuMirrorPivot);
+
       const glbMaterials = [];
+      const mirrorMaterials = [];
       let glbLoaded = false;
 
       gltfLoader.load(MODEL_BASE + 'gpu-blade-opt.glb', (gltf) => {
@@ -3595,10 +3299,10 @@
             obj.castShadow = false;
             obj.receiveShadow = false;
             obj.material.side = THREE.FrontSide;
-            obj.material.envMapIntensity = 0.85;
+            obj.material.envMapIntensity = 1.05;
             if (obj.material.metalness !== undefined) {
               obj.material.metalness = Math.max(obj.material.metalness, 0.78);
-              obj.material.roughness = Math.min(obj.material.roughness, 0.30);
+              obj.material.roughness = Math.min(obj.material.roughness, 0.28);
             }
             if (obj.material.emissive) {
               obj.material.emissive.setHex(0x000000);
@@ -3608,9 +3312,29 @@
           }
         });
         glbShellPivot.add(model);
+
+        // Build lightweight real-time floor reflection clone for BOTH desktop & mobile
+        const mirrorClone = model.clone(true);
+        mirrorClone.traverse((obj) => {
+          if (obj.isMesh && obj.material) {
+            const m = obj.material.clone();
+            m.transparent = true;
+            m.opacity = 0.28;
+            m.depthWrite = false;
+            m.envMapIntensity = 0.65;
+            if (m.color) m.color.multiplyScalar(0.58);
+            obj.material = m;
+            obj.renderOrder = 2;
+            mirrorMaterials.push(m);
+          }
+        });
+        gpuMirrorPivot.add(mirrorClone);
         glbLoaded = true;
       });
 
+      // =========================================================================
+      // DETAILED INTERNAL TEARDOWN HARDWARE (REAL PHOTO-TEXTURED PCB ON TOP!)
+      // =========================================================================
       const internalsGroup = new THREE.Group();
       internalsGroup.scale.setScalar(0.36);
       internalsGroup.visible = false;
@@ -3622,7 +3346,6 @@
       realPcbMap.colorSpace = THREE.SRGBColorSpace;
       realPcbMap.anisotropy = texAniso;
 
-      // Derive tangent-space normalMap, inverted roughnessMap, and metalnessMap from pcb-bump.webp
       function derivePcbPbrMaps(img) {
         const maxDim = IS_MOBILE ? 512 : 1024;
         const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
@@ -3805,7 +3528,7 @@
         });
       }
 
-      // 1. Carbon-Steel Backplate (bottom chassis layer)
+      // 1. Carbon-Steel Backplate
       const backGroup = new THREE.Group();
       internalsGroup.add(backGroup);
       {
@@ -3823,7 +3546,7 @@
         backGroup.add(ventInst);
       }
 
-      // 2. Real Photo-Textured Server Motherboard PCB — TOP HERO LAYER (100% unobstructed!)
+      // 2. Real Photo-Textured Server Motherboard PCB — TOP HERO LAYER
       const pcbGroup = new THREE.Group();
       internalsGroup.add(pcbGroup);
       {
@@ -3892,7 +3615,7 @@
         pcbGroup.add(pwr);
       }
 
-      // 3. Burnished Copper Vapor Chamber Coldplate (just below PCB, offset slightly so visible)
+      // 3. Burnished Copper Vapor Chamber Coldplate
       const vaporGroup = new THREE.Group();
       internalsGroup.add(vaporGroup);
       {
@@ -3906,7 +3629,7 @@
         vaporGroup.add(vcMesh);
       }
 
-      // 4. 92-Fin Brushed Aluminum Heatsink + Curved Copper Heatpipes (split outward left/right!)
+      // 4. 92-Fin Brushed Aluminum Heatsink + Curved Copper Heatpipes
       function buildSinkHalf(sideSign) {
         const g = new THREE.Group();
         const finInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.032, 0.56, 3.78), matBrushedAlum, 46);
@@ -3934,7 +3657,7 @@
       const sinkR = buildSinkHalf(1);
       internalsGroup.add(sinkL, sinkR);
 
-      // 5. CNC Gunmetal Shroud (sits beneath the PCB/heatsinks so motherboard stays on top!)
+      // 5. CNC Gunmetal Shroud
       const shroudGroup = new THREE.Group();
       internalsGroup.add(shroudGroup);
       {
@@ -3993,7 +3716,7 @@
         }
       }
 
-      // 6. Three Swept-Blade Vortex Turbines (spinning cleanly below the top motherboard layer)
+      // 6. Three Swept-Blade Vortex Turbines
       function buildTurbine() {
         const g = new THREE.Group();
         const cylSegs = IS_MOBILE ? 16 : 24;
@@ -4027,14 +3750,14 @@
       });
       enableShadows(internalsGroup);
 
-      // Callout anchors matching PCB-on-top lengthwise (rotation.y = Math.PI/2) orientation
+      // Callout anchors (shown cleanly while camera climbs & flies over the exploded GPU: p 0.33 -> 0.59)
       const PART_CFG = {
-        shroud:    { obj: shroudGroup, local: new THREE.Vector3(-2.6, -0.35, -1.9), p0: 0.30, p1: 0.80, side: 'left',  row: 'top' },
-        turbines:  { obj: rotors[0],   local: new THREE.Vector3(0.0, 0.14, 0.0),    p0: 0.31, p1: 0.80, side: 'right', row: 'top' },
-        heatsink:  { obj: sinkL,       local: new THREE.Vector3(-2.4, 0.12, -1.2),  p0: 0.32, p1: 0.79, side: 'left',  row: 'mid' },
-        die:       { obj: pcbGroup,    local: new THREE.Vector3(-0.6, 0.44, 0.0),   p0: 0.33, p1: 0.79, side: 'right', row: 'mid' },
-        vrm:       { obj: pcbGroup,    local: new THREE.Vector3(-3.35, 0.46, 0.0),  p0: 0.34, p1: 0.78, side: 'left',  row: 'bot' },
-        backplate: { obj: backGroup,   local: new THREE.Vector3(2.8, 0.06, 1.5),    p0: 0.35, p1: 0.78, side: 'right', row: 'bot' }
+        shroud:    { obj: shroudGroup, local: new THREE.Vector3(-2.6, -0.35, -1.9), p0: 0.33, p1: 0.59, side: 'left',  row: 'top' },
+        turbines:  { obj: rotors[0],   local: new THREE.Vector3(0.0, 0.14, 0.0),    p0: 0.34, p1: 0.59, side: 'right', row: 'top' },
+        heatsink:  { obj: sinkL,       local: new THREE.Vector3(-2.4, 0.12, -1.2),  p0: 0.35, p1: 0.58, side: 'left',  row: 'mid' },
+        die:       { obj: pcbGroup,    local: new THREE.Vector3(-0.6, 0.44, 0.0),   p0: 0.36, p1: 0.58, side: 'right', row: 'mid' },
+        vrm:       { obj: pcbGroup,    local: new THREE.Vector3(-3.35, 0.46, 0.0),  p0: 0.37, p1: 0.57, side: 'left',  row: 'bot' },
+        backplate: { obj: backGroup,   local: new THREE.Vector3(2.8, 0.06, 1.5),    p0: 0.38, p1: 0.57, side: 'right', row: 'bot' }
       };
 
       const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -4058,12 +3781,28 @@
       });
 
       let hudW = 0, hudH = 0;
-      function cacheHudLayout() {
+      let btnHeroDx = 0, btnHeroDy = 0;
+      function cacheLayout() {
+        stageW = container.clientWidth || window.innerWidth;
+        stageH = Math.max(1, container.clientHeight || window.innerHeight - 56);
+        renderer.setSize(stageW, stageH);
+
+        // Cache centered hero offset for the bottom-left anchored Deploy CTA button
+        if (heroDeployBtn) {
+          const prevT = heroDeployBtn.style.transform;
+          heroDeployBtn.style.transform = 'none';
+          const btnW = heroDeployBtn.offsetWidth || 152;
+          const btnLeft = heroDeployBtn.offsetLeft || (stageW <= 640 ? 12 : 28);
+          heroDeployBtn.style.transform = prevT;
+          btnHeroDx = (stageW * 0.5 - btnW * 0.5) - btnLeft;
+          btnHeroDy = -(stageH * (stageW <= 640 ? 0.14 : 0.13));
+        }
+
         if (!leaderSvg) return;
         hudW = leaderSvg.clientWidth || stageW;
         hudH = leaderSvg.clientHeight || stageH;
         const compact = stageW <= 820;
-        let midRowTop = hudH - 160;
+        let midRowTop = hudH - 180;
         leaderItems.forEach((item) => {
           if (item.cfg && item.cfg.row === 'mid') midRowTop = Math.min(midRowTop, item.el.offsetTop);
         });
@@ -4093,6 +3832,156 @@
         });
       }
 
+      // Interactive 360° GPU drag spin (active at hero rest p < 0.06)
+      let isDragging = false;
+      let dragStartInVerticalBox = false;
+      let touchMode = 'none';
+      let startX = 0, startY = 0;
+      let lastX = 0, lastY = 0;
+      let velY = 0, velX = 0;
+      let spinGlow = 0, slashReveal = 0, revealProg = 0, swipeDir = 0;
+      const targetHeroQuat = HERO_QUAT.clone();
+      const currentHeroQuat = HERO_QUAT.clone();
+      const blendedQuat = new THREE.Quaternion();
+      const sideQuat = new THREE.Quaternion();
+      const WORLD_X = new THREE.Vector3(1, 0, 0);
+      const WORLD_Y = new THREE.Vector3(0, 1, 0);
+      const qDeltaX = new THREE.Quaternion();
+      const qDeltaY = new THREE.Quaternion();
+
+      function applyTrackballDelta(rotY, rotX) {
+        if (Math.abs(rotY) > 1e-6) {
+          qDeltaY.setFromAxisAngle(WORLD_Y, rotY);
+          targetHeroQuat.premultiply(qDeltaY);
+        }
+        if (Math.abs(rotX) > 1e-6) {
+          qDeltaX.setFromAxisAngle(WORLD_X, rotX);
+          targetHeroQuat.premultiply(qDeltaX);
+        }
+        targetHeroQuat.normalize();
+      }
+
+      function isPointerOverGPU(clientX, clientY) {
+        const rect = container.getBoundingClientRect();
+        const nx = (clientX - rect.left) / rect.width;
+        const ny = (clientY - rect.top) / rect.height;
+        return nx >= 0.16 && nx <= 0.84 && ny >= 0.24 && ny <= 0.78;
+      }
+
+      function isPointerInSmallVerticalBox(clientX, clientY) {
+        const rect = container.getBoundingClientRect();
+        const nx = (clientX - rect.left) / rect.width;
+        const ny = (clientY - rect.top) / rect.height;
+        return nx >= 0.38 && nx <= 0.62 && ny >= 0.44 && ny <= 0.60;
+      }
+
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || smoothScroll > 0.06) return;
+        const tx = e.touches[0].clientX;
+        const ty = e.touches[0].clientY;
+        if (isPointerOverGPU(tx, ty)) {
+          touchMode = 'pending';
+          startX = lastX = tx;
+          startY = lastY = ty;
+          dragStartInVerticalBox = isPointerInSmallVerticalBox(tx, ty);
+        } else {
+          touchMode = 'scroll';
+        }
+      }, { passive: true });
+
+      container.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1 || smoothScroll > 0.06) return;
+        const tx = e.touches[0].clientX;
+        const ty = e.touches[0].clientY;
+        if (touchMode === 'pending') {
+          const adx = Math.abs(tx - startX);
+          const ady = Math.abs(ty - startY);
+          if (adx > 4 || ady > 4) {
+            if (adx > ady * 1.15) {
+              touchMode = 'spin';
+              isDragging = true;
+              if (slashReveal < 0.08) { revealProg = 0; swipeDir = 0; }
+            } else if (dragStartInVerticalBox) {
+              touchMode = 'spin';
+              isDragging = true;
+            } else {
+              touchMode = 'scroll';
+              isDragging = false;
+            }
+          }
+        }
+        if (touchMode === 'spin') {
+          e.preventDefault();
+          const dx = tx - lastX;
+          const dy = ty - lastY;
+          lastX = tx;
+          lastY = ty;
+          velY = dx * 0.0095;
+          velX = dragStartInVerticalBox ? dy * 0.0095 : 0;
+          applyTrackballDelta(velY, velX);
+          const span = Math.max(180, stageW * 0.55);
+          if (Math.abs(dx) > 0.8) {
+            const step = dx / span;
+            if (swipeDir === 0) swipeDir = dx > 0 ? 1.0 : -1.0;
+            revealProg += step * swipeDir;
+            if (revealProg < 0) { swipeDir = -swipeDir; revealProg = Math.min(1.05, -revealProg); }
+            else { revealProg = Math.min(1.05, revealProg); }
+            if (revealProg > 0.01) slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
+          }
+        }
+      }, { passive: false });
+
+      container.addEventListener('touchend', () => { touchMode = 'none'; isDragging = false; }, { passive: true });
+      container.addEventListener('touchcancel', () => { touchMode = 'none'; isDragging = false; }, { passive: true });
+
+      container.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' || smoothScroll > 0.06) return;
+        if (!isPointerOverGPU(e.clientX, e.clientY)) return;
+        isDragging = true;
+        dragStartInVerticalBox = isPointerInSmallVerticalBox(e.clientX, e.clientY);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (slashReveal < 0.08) { revealProg = 0; swipeDir = 0; }
+        container.style.cursor = 'grabbing';
+        container.setPointerCapture(e.pointerId);
+      });
+
+      container.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          velY = dx * 0.0095;
+          velX = dragStartInVerticalBox ? dy * 0.0095 : 0;
+          applyTrackballDelta(velY, velX);
+          const span = Math.max(180, stageW * 0.55);
+          if (Math.abs(dx) > 0.8) {
+            const step = dx / span;
+            if (swipeDir === 0) swipeDir = dx > 0 ? 1.0 : -1.0;
+            revealProg += step * swipeDir;
+            if (revealProg < 0) { swipeDir = -swipeDir; revealProg = Math.min(1.05, -revealProg); }
+            else { revealProg = Math.min(1.05, revealProg); }
+            if (revealProg > 0.01) slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
+          } else if (dragStartInVerticalBox && Math.abs(dy) > 1.0 && swipeDir !== 0) {
+            revealProg = Math.min(1.05, revealProg + Math.abs(dy) / (span * 1.4));
+            slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
+          }
+        } else {
+          container.style.cursor = (smoothScroll <= 0.06 && isPointerOverGPU(e.clientX, e.clientY)) ? 'grab' : 'default';
+        }
+      });
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        container.style.cursor = smoothScroll <= 0.06 ? 'grab' : 'default';
+      }
+      container.addEventListener('pointerup', endDrag);
+      container.addEventListener('pointercancel', endDrag);
+      container.addEventListener('pointerleave', endDrag);
+
       const clamp = (u) => Math.min(1, Math.max(0, u));
       const lerp = (a, b, u) => a + (b - a) * u;
       const sm = (u) => { u = clamp(u); return u * u * u * (u * (u * 6 - 15) + 10); };
@@ -4100,12 +3989,13 @@
       let targetScroll = 0;
       let smoothScroll = 0;
       let rafId = null;
-      let isTrackVisible = false;
+      let isTrackVisible = true;
       let isTabVisible = !document.hidden;
       let spinPhase = 0;
       let lastNow = performance.now();
       let lastFov = -1;
       let lastAspect = -1;
+      let videoPlaying = false;
       const tmpVec = new THREE.Vector3();
       const clock = new THREE.Clock();
 
@@ -4126,6 +4016,120 @@
       }, { passive: true });
       targetScroll = computeScrollProgress();
       smoothScroll = targetScroll;
+
+      // Update Hero DOM overlays (word slide-down behind clip masks, bottom-left CTA dock, 3D video playback)
+      function updateHeroUI(p) {
+        const reduced = REDUCED_MOTION.matches;
+
+        // 1. Words slide DOWN into horizon clip masks and disappear cleanly
+        const tWord = sm(p / 0.12);
+        const tKick = sm((p - 0.01) / 0.10);
+        if (heroHeadline) {
+          const yPct = reduced ? 0 : tWord * 124;
+          const scH = reduced ? 1 : lerp(1, 0.94, tWord);
+          heroHeadline.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0) scale(${scH.toFixed(3)})`;
+          heroHeadline.style.opacity = clamp(1 - tWord * 1.15).toFixed(3);
+        }
+        if (heroKicker) {
+          const yPctK = reduced ? 0 : tKick * 155;
+          heroKicker.style.transform = `translate3d(0, ${yPctK.toFixed(2)}%, 0)`;
+          heroKicker.style.opacity = clamp(1 - tKick * 1.25).toFixed(3);
+        }
+
+        // 2. Keep 3D VideoTexture playing while hero-teardown track is visible
+        if (heroBgVideo) {
+          const shouldPlay = isTrackVisible && isTabVisible;
+          if (shouldPlay && !videoPlaying) {
+            videoPlaying = true;
+            heroBgVideo.play().then(attachVideoTexture).catch(() => {});
+          } else if (!shouldPlay && videoPlaying) {
+            videoPlaying = false;
+            heroBgVideo.pause();
+          }
+          if (shouldPlay && !videoTex) attachVideoTexture();
+        }
+
+        // 3. Deploy Node CTA glides smoothly from center-hero down-left into its tactical bottom-left dock
+        const tBtn = sm((p - 0.01) / 0.15);
+        if (heroDeployBtn) {
+          const inv = 1 - tBtn;
+          const dx = reduced ? (tBtn > 0.5 ? 0 : btnHeroDx) : btnHeroDx * inv;
+          const dy = reduced ? (tBtn > 0.5 ? 0 : btnHeroDy) : btnHeroDy * (inv * inv);
+          const scBtn = lerp(1.0, 0.90, tBtn);
+          heroDeployBtn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scBtn.toFixed(3)})`;
+          heroDeployBtn.classList.toggle('is-docked', tBtn > 0.62);
+        }
+
+        // 4. Specs caption & scroll cue slide down and fade out immediately
+        const tCue = sm(p / 0.08);
+        if (heroSpecsCaption) {
+          heroSpecsCaption.style.opacity = clamp(1 - tCue * 1.2).toFixed(3);
+          heroSpecsCaption.style.transform = `translate3d(0, ${(tCue * 22).toFixed(1)}px, 0)`;
+        }
+        if (heroScrollCue) {
+          heroScrollCue.style.opacity = clamp(1 - tCue * 1.4).toFixed(3);
+          heroScrollCue.style.transform = `translate3d(-50%, ${(tCue * 18).toFixed(1)}px, 0)`;
+        }
+      }
+
+      // =========================================================================
+      // EXACT SPHERE_AND_PANEL_ORBIT 3D CAMERA PATH (Mapped to Scroll p ∈ [0, 1])
+      //   0: Front -> 1-2: Side (3D video panel moves to side!) -> 3-4: Over Top (Explodes!)
+      //   -> 5-6: Fly Past (GPU exits behind camera!) -> 7-8: Turn Around & Look Back at Whole GPU!
+      // =========================================================================
+      const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+      const GPU_CENTER = V3(0, 0.0, 0);
+      const CAM_STOPS = [
+        { p: V3(0.0, 1.35, 8.8),  t: V3(0, -0.06, 0) },   // 0: Front (Hero)
+        { p: V3(6.4, 1.75, 6.4),  t: GPU_CENTER },         // 1: Orbiting to Side
+        { p: V3(9.0, 1.95, 0.0),  t: GPU_CENTER },         // 2: Full Side (3D video panel beside GPU)
+        { p: V3(5.0, 6.20, 0.0),  t: GPU_CENTER },         // 3: Climbing Over Top (Exploding)
+        { p: V3(0.6, 8.40, 0.0),  t: V3(0, 0.0, 0) },      // 4: Straight Above GPU (Full Teardown + Callouts)
+        { p: V3(-5.0, 6.00, 0.0), t: V3(-9.0, 0.15, 0) },  // 5: Flying Past, looking ahead
+        { p: V3(-9.0, 1.85, 0.0), t: V3(-18.0, 0.15, 0) }, // 6: Beyond GPU — GPU completely behind camera!
+        { p: V3(-9.0, 1.65, 0.0), t: V3(-9.0, 0.10, -9.0) }, // 7: Turning around
+        { p: V3(-8.4, 1.50, 1.6), t: V3(0, -0.08, 0) }     // 8: Looking Back at the Whole GPU on the Side!
+      ];
+      const CAM_SEGS = [
+        [0, 1, 0.12, 'in'],   // Front -> Orbit
+        [1, 2, 0.12, 'out'],  // Orbit -> Side
+        [2, 3, 0.13, 'in'],   // Side -> Climb Over Top
+        [3, 4, 0.15, 'lin'],  // Climb -> Straight Above (Exploded)
+        [4, 5, 0.12, 'lin'],  // Top -> Flying Past
+        [5, 6, 0.11, 'out'],  // Past -> Beyond (GPU behind camera)
+        [6, 7, 0.11, 'io'],   // Turning around
+        [7, 8, 0.14, 'out']   // Looking back at Whole GPU on the Side!
+      ];
+      const CAM_TOTAL = CAM_SEGS.reduce((a, s) => a + s[2], 0);
+      const EASE = {
+        io:  (x) => x * x * (3 - 2 * x),
+        in:  (x) => x * x,
+        out: (x) => 1 - (1 - x) * (1 - x),
+        lin: (x) => x
+      };
+      const tmpCamP = new THREE.Vector3();
+      const tmpCamT = new THREE.Vector3();
+
+      function evalCameraPath(p) {
+        const u = clamp(p) * CAM_TOTAL;
+        let acc = 0;
+        let seg = CAM_SEGS[CAM_SEGS.length - 1];
+        let k = 1;
+        for (let i = 0; i < CAM_SEGS.length; i++) {
+          const g = CAM_SEGS[i];
+          if (u <= acc + g[2]) {
+            seg = g;
+            k = g[2] > 0 ? (u - acc) / g[2] : 1;
+            break;
+          }
+          acc += g[2];
+        }
+        const A = CAM_STOPS[seg[0]];
+        const B = CAM_STOPS[seg[1]];
+        const e = EASE[seg[3]](clamp(k));
+        tmpCamP.lerpVectors(A.p, B.p, e);
+        tmpCamT.lerpVectors(A.t, B.t, e);
+      }
 
       function updateLeaderLines(p) {
         if (!leaderSvg || hudW < 10 || hudH < 10) return;
@@ -4169,42 +4173,122 @@
         rafId = requestAnimationFrame(animate);
         const dt = Math.min(0.05, ((now || performance.now()) - lastNow) / 1000);
         lastNow = now || performance.now();
+        const t = clock.getElapsedTime();
+        neonUniforms.uTime.value = t;
 
         const scrollAlpha = 1 - Math.exp(-10 * dt);
         smoothScroll += (targetScroll - smoothScroll) * scrollAlpha;
         if (Math.abs(targetScroll - smoothScroll) < 0.0005) smoothScroll = targetScroll;
         const p = smoothScroll;
 
-        // ROCK-SOLID, ZERO-WOBBLE END-TO-END FORWARD GLIDE (x = 0, camera.up locked to +Y)
-        // Walks straight from the front small-width end (+Z) over/past the flat GPU to the far end (-Z)
-        const aspect = stageW / stageH;
-        const walkT = sm(p);
-        const extraZ = aspect < 1.35 ? (1.35 - aspect) * 3.8 : 0;
-        const camY = lerp(2.25, 4.95, sm(p / 0.45)) - lerp(0, 1.35, sm((p - 0.72) / 0.28));
-        const camZ = lerp(7.8, 3.2, walkT) + extraZ;
-        const tarY = lerp(0.05, 0.35, sm(p / 0.45)) - lerp(0, 0.35, sm((p - 0.72) / 0.28));
-        const tarZ = lerp(-0.6, -1.6, walkT);
-        const baseFov = lerp(38, 42, sm(p / 0.5));
-        const fovDeg = aspect < 1.35
-          ? Math.min(60, (2 * Math.atan(Math.tan(baseFov * Math.PI / 360) * (1.35 / aspect))) * 180 / Math.PI)
-          : baseFov;
+        updateHeroUI(p);
 
-        if (Math.abs(fovDeg - lastFov) > 0.01 || Math.abs(aspect - lastAspect) > 0.001) {
-          camera.fov = fovDeg;
+        // Hero interactive spin physics (damps cleanly when scrolling away from hero)
+        if (!isDragging) {
+          applyTrackballDelta(velY, velX);
+          const dragDamp = Math.pow(0.945, dt * 60);
+          velY *= dragDamp;
+          velX *= dragDamp;
+          if (swipeDir !== 0 && Math.abs(velY) > 0.002) {
+            revealProg = Math.min(1.05, revealProg + Math.abs(velY) * 0.32);
+          }
+        }
+        if (p > 0.05) {
+          isDragging = false;
+          velX *= 0.85;
+          velY *= 0.85;
+          slashReveal *= 0.85;
+          targetHeroQuat.slerp(HERO_QUAT, 1 - Math.exp(-6 * dt));
+        }
+        currentHeroQuat.slerp(targetHeroQuat, 1 - Math.exp(-12 * dt));
+
+        // Neon floor slash lighting (Hero only)
+        const angularSpeed = Math.hypot(velX, velY);
+        const spinEnergy = Math.min(1.0, angularSpeed * 22.0);
+        spinGlow += (spinEnergy - spinGlow) * (spinEnergy > spinGlow ? 0.18 : 0.045);
+        if (!isDragging && angularSpeed < 0.004) {
+          slashReveal += (0.0 - slashReveal) * 0.032;
+          if (slashReveal < 0.012) { slashReveal = 0; revealProg = 0; swipeDir = 0; }
+        }
+        const heroMask = clamp(1 - p / 0.08);
+        const effSlash = slashReveal * heroMask;
+        const activeDir = swipeDir === 0 ? 1.0 : swipeDir;
+        neonUniforms.uSpinBoost.value = spinGlow;
+        neonUniforms.uSlashReveal.value = effSlash;
+        neonUniforms.uSwipeDir.value = activeDir;
+        neonUniforms.uRevealProg.value = revealProg;
+        neonGroup.visible = effSlash > 0.005;
+
+        const clampedProg = Math.min(1.0, Math.max(0.0, revealProg));
+        const arcT = activeDir >= 0 ? clampedProg : (1.0 - clampedProg);
+        const lp = mainCurve.getPoint(Math.min(0.95, Math.max(0.05, arcT)));
+        pulsePoint.position.set(lp.x * 0.65, -1.15, lp.z + 0.35);
+        pulsePoint.intensity = effSlash * (2.6 + spinGlow * 2.4);
+        neonUnderLight.intensity = effSlash * (1.5 + spinGlow * 1.1);
+        const streakX = activeDir >= 0 ? -1.6 + clampedProg * 3.4 : 1.8 - clampedProg * 3.4;
+        spinSweepLight.position.set(streakX, -0.15, 1.75);
+        spinSweepLight.intensity = effSlash * (2.4 + spinGlow * 2.2);
+
+        // =====================================================================
+        // EVALUATE SPHERE_AND_PANEL_ORBIT CAMERA PATH + SINGLE GPU POSE
+        // =====================================================================
+        evalCameraPath(p);
+
+        const aspect = stageW / stageH;
+        const hoverY = REDUCED_MOTION.matches ? 0 : Math.sin(t * 1.55) * 0.03;
+
+        // GPU smoothly lifts slightly and levels flat as we orbit from Front -> Side -> Over Top
+        const tLevel = sm(p / 0.16);
+        const gpuY = lerp(-0.14, 0.08, tLevel) * (1 - sm((p - 0.72) / 0.12)) + lerp(0, -0.10, sm((p - 0.72) / 0.12)) + hoverY * (1 - sm((p - 0.22) / 0.10) * (1 - sm((p - 0.75) / 0.10)));
+        gpuAssembly.position.set(0, gpuY, 0);
+        blendedQuat.copy(currentHeroQuat).slerp(FLAT_QUAT, tLevel);
+        gpuAssembly.quaternion.copy(blendedQuat);
+
+        // Responsive FOV: widens cleanly on portrait mobile (just like Sphere_and_panel_orbit: w/h < 0.8 ? 58 : 40)
+        const baseFov = aspect < 0.85 ? 56 : (aspect < 1.35 ? lerp(56, 38, (aspect - 0.85) / 0.5) : 38);
+        if (Math.abs(baseFov - lastFov) > 0.01 || Math.abs(aspect - lastAspect) > 0.001) {
+          camera.fov = baseFov;
           camera.aspect = aspect;
           camera.updateProjectionMatrix();
-          lastFov = fovDeg;
+          lastFov = baseFov;
           lastAspect = aspect;
         }
-        camera.position.set(0, camY, camZ);
+        camera.position.copy(tmpCamP);
         camera.up.set(0, 1, 0);
-        camera.lookAt(0, tarY, tarZ);
+        camera.lookAt(tmpCamT);
 
-        // Explode as you walk straight past it — MOTHERBOARD PCB RISES TO THE VERY TOP!
-        const openAmt = sm((p - 0.14) / 0.24);
-        const closeAmt = sm((p - 0.84) / 0.14);
-        const explode = clamp(openAmt * (1 - closeAmt));
+        // Explode as camera climbs over the top (p: 0.24 -> 0.58), then reassemble off-camera behind us (p: 0.72 -> 0.76)
+        const openAmt = sm((p - 0.24) / 0.14);
+        const resetOffCam = sm((p - 0.71) / 0.05);
+        const explode = clamp(openAmt * (1 - resetOffCam));
 
+        // Floor reflection active in Hero, Side orbit, AND Look-Back Whole-GPU finale (Desktop + Mobile!)
+        const reflStrength = clamp(1 - explode * 1.6);
+        const floorY = -1.04;
+        floorSheen.position.y = floorY;
+        floorSheen.visible = reflStrength > 0.01;
+        floorSheenUniforms.uOpacity.value = reflStrength;
+
+        gpuMirrorPivot.visible = glbLoaded && reflStrength > 0.01;
+        if (gpuMirrorPivot.visible) {
+          const distAboveFloor = Math.max(0.18, gpuAssembly.position.y - floorY);
+          gpuMirrorPivot.position.set(
+            gpuAssembly.position.x,
+            floorY - distAboveFloor * 0.62,
+            gpuAssembly.position.z
+          );
+          const q = gpuAssembly.quaternion;
+          gpuMirrorPivot.quaternion.set(-q.x, q.y, -q.z, q.w);
+          const mirrorAlpha = 0.28 * reflStrength;
+          for (let i = 0; i < mirrorMaterials.length; i++) {
+            mirrorMaterials[i].opacity = mirrorAlpha;
+          }
+        }
+
+        // Subtle side rim light blooms when camera turns around to look back at the whole GPU
+        sideRimLight.intensity = 1.15 * sm((p - 0.78) / 0.14);
+
+        // Solid Shell vs Exploded Internals
         if (glbLoaded) {
           const shellAlpha = clamp(1 - explode * 1.85);
           glbShellPivot.visible = shellAlpha > 0.02;
@@ -4230,30 +4314,22 @@
         }
 
         if (internalsGroup.visible) {
-          const eP = sm((p - 0.16) / 0.24) * (1 - sm((p - 0.83) / 0.14));
-          const eS = sm((p - 0.18) / 0.24) * (1 - sm((p - 0.82) / 0.14));
-          const eW = sm((p - 0.19) / 0.24) * (1 - sm((p - 0.82) / 0.14));
-          const eC = sm((p - 0.20) / 0.24) * (1 - sm((p - 0.81) / 0.14));
-          const eB = sm((p - 0.21) / 0.24) * (1 - sm((p - 0.81) / 0.14));
+          const eP = sm((p - 0.25) / 0.14) * (1 - resetOffCam);
+          const eS = sm((p - 0.26) / 0.14) * (1 - resetOffCam);
+          const eW = sm((p - 0.27) / 0.14) * (1 - resetOffCam);
+          const eC = sm((p - 0.28) / 0.14) * (1 - resetOffCam);
+          const eB = sm((p - 0.29) / 0.14) * (1 - resetOffCam);
 
-          // TOP LAYER (hero showcase): Real Photo-Textured Motherboard PCB + Die + HBM3e + VRM
+          // TOP LAYER: Real Photo-Textured Motherboard PCB + Die + HBM3e + VRM
           pcbGroup.position.set(0, 1.55 * eP, 0);
-
-          // Just below PCB: copper vapor chamber offset gently so copper glints underneath
           vaporGroup.position.set(0.65 * eP, 0.72 * eP, 0);
-
-          // Middle-sides: 92-fin aluminum heatsinks slide cleanly left/right away from the spine
           sinkL.position.set(-1.35 * eS, -0.08 * eS, -2.65 * eS);
           sinkR.position.set(1.35 * eS, -0.08 * eS, 2.65 * eS);
-
-          // Outer side walls & front/back endcaps glide outward along their natural axes
           wallF.position.set(0, -0.25 * eW, 2.95 * eW);
           wallB.position.set(0, -0.25 * eW, -2.95 * eW);
           capL.position.set(-4.95 - 1.4 * eW, -0.25 * eW, 0);
           capR.position.set(4.95 + 1.4 * eW, -0.25 * eW, 0);
           bracketGroup.position.set(-1.35 * eB, -0.35 * eB, 0);
-
-          // Lower cooling & chassis layers (below the top motherboard so nothing blocks the PCB!)
           shroudGroup.position.set(0, -1.55 * eC, 0);
           backGroup.position.set(0, -2.55 * eB, 0);
 
@@ -4274,6 +4350,10 @@
 
       function syncLoop() {
         const active = isTrackVisible && isTabVisible;
+        if (!active && heroBgVideo && videoPlaying) {
+          videoPlaying = false;
+          heroBgVideo.pause();
+        }
         if (active && rafId === null) {
           lastNow = performance.now();
           clock.getDelta();
@@ -4295,16 +4375,15 @@
       });
 
       const ro = new ResizeObserver(() => {
-        stageW = container.clientWidth || window.innerWidth;
-        stageH = Math.max(1, container.clientHeight || window.innerHeight - 56);
-        renderer.setSize(stageW, stageH);
+        cacheLayout();
         lastFov = -1;
         lastAspect = -1;
-        cacheHudLayout();
+        updateHeroUI(smoothScroll);
       });
       ro.observe(container);
 
-      cacheHudLayout();
+      cacheLayout();
+      updateHeroUI(smoothScroll);
       syncLoop();
     })();
   </script>
