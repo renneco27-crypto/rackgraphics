@@ -325,17 +325,28 @@
       left: 28px;
       bottom: 24px;
       pointer-events: auto;
-      height: 46px;
-      padding: 0 22px;
-      border-radius: 5px;
+      height: 52px;
+      padding: 0 28px;
+      border-radius: 6px;
       background: #c4ee0e;
       color: #090c02;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       box-shadow: 0 8px 28px rgba(196, 238, 14, 0.28), 0 0 0 1px rgba(217, 246, 25, 0.35);
       transform-origin: left bottom;
       will-change: transform;
       transition: filter 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    @media (max-width: 1080px), (orientation: portrait) {
+      .hero-cta {
+        left: 20px;
+        bottom: 20px;
+        height: 62px;
+        padding: 0 34px;
+        font-size: 20px;
+        border-radius: 7px;
+      }
     }
 
     .hero-specs-caption {
@@ -2132,11 +2143,11 @@
         font-size: clamp(64px, 18.5vw, 96px);
       }
       .hero-cta {
-        left: 14px;
-        bottom: 14px;
-        height: 46px;
-        padding: 0 22px;
-        font-size: 15px;
+        left: 16px;
+        bottom: 16px;
+        height: 54px;
+        padding: 0 28px;
+        font-size: 17px;
       }
       .hero-specs-caption {
         display: none;
@@ -2999,10 +3010,10 @@
       pulsePoint.position.set(-0.9, -1.38, 1.25);
       scene.add(pulsePoint);
 
-      // Directional Neon Slash strictly BEHIND the GPU GLB (flat on floor plane)
+      // Directional Neon Slash on the floor plane UNDER the GPU (depthTest: true so GLB always occludes it!)
       const neonGroup = new THREE.Group();
-      neonGroup.position.set(0, -1.48, -1.35);
-      neonGroup.renderOrder = 0;
+      neonGroup.position.set(0, -1.03, -0.45);
+      neonGroup.renderOrder = 3;
       scene.add(neonGroup);
 
       const neonUniforms = {
@@ -3064,7 +3075,7 @@
           `,
           transparent: true,
           blending: THREE.AdditiveBlending,
-          depthTest: false,
+          depthTest: true,
           depthWrite: false,
           side: THREE.DoubleSide
         });
@@ -3174,9 +3185,10 @@
             vec3 centerCol = texture2D(uMap, vec2(centerU, vUv.y)).rgb;
 
             // 2. Smart live-video side cutouts (left [0.00..0.22] and right [0.78..1.00] animated neon shards)
-            float shardZone = 0.29; // screen-width fraction for each merged side cutout on mobile
-            float vShard = clamp((vUv.y - 0.10) / 0.80, 0.0, 1.0);
-            float yMask = smoothstep(0.0, 0.10, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
+            // Solid 100% opaque across the crystal shard body, with only a tight crisp feather right at the inner edge
+            float shardZone = 0.29;
+            float vShard = clamp((vUv.y - 0.06) / 0.88, 0.0, 1.0);
+            float yMask = smoothstep(0.0, 0.035, vUv.y) * smoothstep(1.0, 0.965, vUv.y);
 
             vec3 merged = centerCol;
 
@@ -3184,21 +3196,20 @@
               float tL = vUv.x / shardZone;
               float srcU = tL * 0.215;
               vec3 leftShard = texture2D(uMap, vec2(srcU, vShard)).rgb;
-              // Soft feathered inner edge + preserve bright animated green neon pulses
-              float edgeMask = smoothstep(1.0, 0.42, tL) * yMask;
-              float neonBoost = smoothstep(0.18, 0.55, leftShard.g - leftShard.r * 0.65);
-              vec3 blended = mix(merged, leftShard, clamp(edgeMask * 0.94, 0.0, 1.0));
-              merged = max(blended, leftShard * (0.45 + 0.55 * neonBoost) * smoothstep(1.0, 0.18, tL) * yMask);
+              float edgeMask = smoothstep(1.0, 0.84, tL) * yMask;
+              float neonBoost = smoothstep(0.16, 0.50, leftShard.g - leftShard.r * 0.65);
+              vec3 blended = mix(merged, leftShard, edgeMask);
+              merged = max(blended, leftShard * (0.35 + 0.65 * neonBoost) * smoothstep(1.0, 0.68, tL) * yMask);
             }
 
             if (vUv.x > 1.0 - shardZone) {
               float tR = (1.0 - vUv.x) / shardZone;
               float srcU = 1.0 - tR * 0.215;
               vec3 rightShard = texture2D(uMap, vec2(srcU, vShard)).rgb;
-              float edgeMask = smoothstep(1.0, 0.42, tR) * yMask;
-              float neonBoost = smoothstep(0.18, 0.55, rightShard.g - rightShard.r * 0.65);
-              vec3 blended = mix(merged, rightShard, clamp(edgeMask * 0.94, 0.0, 1.0));
-              merged = max(blended, rightShard * (0.45 + 0.55 * neonBoost) * smoothstep(1.0, 0.18, tR) * yMask);
+              float edgeMask = smoothstep(1.0, 0.84, tR) * yMask;
+              float neonBoost = smoothstep(0.16, 0.50, rightShard.g - rightShard.r * 0.65);
+              vec3 blended = mix(merged, rightShard, edgeMask);
+              merged = max(blended, rightShard * (0.35 + 0.65 * neonBoost) * smoothstep(1.0, 0.68, tR) * yMask);
             }
 
             vec3 finalCol = mix(nativeCol, merged, uMerge);
@@ -3306,12 +3317,17 @@
       const glbShellPivot = new THREE.Group();
       gpuAssembly.add(glbShellPivot);
 
-      // Floor reflection pivot (real inverted mirror of the GPU GLB, enabled on BOTH desktop and mobile!)
-      const gpuMirrorPivot = new THREE.Group();
-      gpuMirrorPivot.position.set(0, -1.52, 0);
-      gpuMirrorPivot.scale.set(1, -0.60, 1);
-      gpuMirrorPivot.quaternion.set(-HERO_QUAT.x, HERO_QUAT.y, -HERO_QUAT.z, HERO_QUAT.w);
-      scene.add(gpuMirrorPivot);
+      // Physically exact floor reflection across y = floorY (-1.04):
+      // Parent reflects across Y plane (scale.y = -1); child copies EXACT gpuAssembly offset & quaternion!
+      const gpuMirrorPlane = new THREE.Group();
+      gpuMirrorPlane.position.set(0, -1.04, 0);
+      gpuMirrorPlane.scale.set(1, -1, 1);
+      scene.add(gpuMirrorPlane);
+
+      const gpuMirrorInner = new THREE.Group();
+      gpuMirrorInner.position.set(0, -0.14 - (-1.04), 0);
+      gpuMirrorInner.quaternion.copy(HERO_QUAT);
+      gpuMirrorPlane.add(gpuMirrorInner);
 
       const glbMaterials = [];
       const mirrorMaterials = [];
@@ -3340,22 +3356,23 @@
         });
         glbShellPivot.add(model);
 
-        // Build lightweight real-time floor reflection clone for BOTH desktop & mobile
+        // Build physically accurate real-time floor reflection clone for BOTH desktop & mobile
         const mirrorClone = model.clone(true);
         mirrorClone.traverse((obj) => {
           if (obj.isMesh && obj.material) {
             const m = obj.material.clone();
+            m.side = THREE.DoubleSide; // negative parent scale flips triangle winding
             m.transparent = true;
-            m.opacity = 0.28;
+            m.opacity = 0.24;
             m.depthWrite = false;
             m.envMapIntensity = 0.65;
-            if (m.color) m.color.multiplyScalar(0.58);
+            if (m.color) m.color.multiplyScalar(0.55);
             obj.material = m;
             obj.renderOrder = 2;
             mirrorMaterials.push(m);
           }
         });
-        gpuMirrorPivot.add(mirrorClone);
+        gpuMirrorInner.add(mirrorClone);
         glbLoaded = true;
       });
 
@@ -3777,14 +3794,14 @@
       });
       enableShadows(internalsGroup);
 
-      // Callout anchors (shown cleanly while camera climbs & flies over the exploded GPU: p 0.33 -> 0.59)
+      // Callout anchors (shown cleanly while camera climbs & flies over the exploded GPU: p 0.27 -> 0.50)
       const PART_CFG = {
-        shroud:    { obj: shroudGroup, local: new THREE.Vector3(-2.6, -0.35, -1.9), p0: 0.33, p1: 0.59, side: 'left',  row: 'top' },
-        turbines:  { obj: rotors[0],   local: new THREE.Vector3(0.0, 0.14, 0.0),    p0: 0.34, p1: 0.59, side: 'right', row: 'top' },
-        heatsink:  { obj: sinkL,       local: new THREE.Vector3(-2.4, 0.12, -1.2),  p0: 0.35, p1: 0.58, side: 'left',  row: 'mid' },
-        die:       { obj: pcbGroup,    local: new THREE.Vector3(-0.6, 0.44, 0.0),   p0: 0.36, p1: 0.58, side: 'right', row: 'mid' },
-        vrm:       { obj: pcbGroup,    local: new THREE.Vector3(-3.35, 0.46, 0.0),  p0: 0.37, p1: 0.57, side: 'left',  row: 'bot' },
-        backplate: { obj: backGroup,   local: new THREE.Vector3(2.8, 0.06, 1.5),    p0: 0.38, p1: 0.57, side: 'right', row: 'bot' }
+        shroud:    { obj: shroudGroup, local: new THREE.Vector3(-2.6, -0.35, -1.9), p0: 0.27, p1: 0.50, side: 'left',  row: 'top' },
+        turbines:  { obj: rotors[0],   local: new THREE.Vector3(0.0, 0.14, 0.0),    p0: 0.28, p1: 0.50, side: 'right', row: 'top' },
+        heatsink:  { obj: sinkL,       local: new THREE.Vector3(-2.4, 0.12, -1.2),  p0: 0.29, p1: 0.49, side: 'left',  row: 'mid' },
+        die:       { obj: pcbGroup,    local: new THREE.Vector3(-0.6, 0.44, 0.0),   p0: 0.30, p1: 0.49, side: 'right', row: 'mid' },
+        vrm:       { obj: pcbGroup,    local: new THREE.Vector3(-3.35, 0.46, 0.0),  p0: 0.31, p1: 0.48, side: 'left',  row: 'bot' },
+        backplate: { obj: backGroup,   local: new THREE.Vector3(2.8, 0.06, 1.5),    p0: 0.32, p1: 0.48, side: 'right', row: 'bot' }
       };
 
       const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -4095,8 +4112,10 @@
           if (shouldPlay && !videoTex) attachVideoTexture();
         }
 
-        // 3. Deploy Node CTA glides smoothly from center-hero down to bottom-left keeping its exact neon rectangle look
-        const tBtn = sm((p - 0.01) / 0.15);
+        // 3. Deploy Node CTA glides smoothly from center-hero -> bottom-left during orbit, then returns to original center when back at Front!
+        const tBtnOut = sm((p - 0.01) / 0.14);
+        const tBtnBack = sm((p - 0.84) / 0.12);
+        const tBtn = clamp(tBtnOut * (1 - tBtnBack));
         if (heroDeployBtn) {
           const inv = 1 - tBtn;
           const dx = reduced ? (tBtn > 0.5 ? 0 : btnHeroDx) : btnHeroDx * inv;
@@ -4117,32 +4136,38 @@
       }
 
       // =========================================================================
-      // EXACT SPHERE_AND_PANEL_ORBIT 3D CAMERA PATH (Mapped to Scroll p ∈ [0, 1])
-      //   0: Front -> 1-2: Side (3D video panel moves to side!) -> 3-4: Over Top (Explodes!)
-      //   -> 5-6: Fly Past (GPU exits behind camera!) -> 7-8: Turn Around & Look Back at Whole GPU!
+      // FULL SPHERE_AND_PANEL_ORBIT 3D CAMERA PATH (Stops 0 -> 10, Mapped to Scroll p ∈ [0, 1])
+      //   0: Front -> 1-2: Side -> 3-4: Over Top (Explodes!) -> 5-6: Fly Past (GPU behind camera!)
+      //   -> 7-8: Turn Around & Look Back at Whole GPU -> 9-10: Glide Home to Original Front Position!
+      //   Only AFTER returning to Front (rectangle behind, GPU in front) does the page scroll down!
       // =========================================================================
       const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
       const GPU_CENTER = V3(0, 0.0, 0);
       const CAM_STOPS = [
-        { p: V3(0.0, 1.35, 8.8),  t: V3(0, -0.06, 0) },   // 0: Front (Hero)
-        { p: V3(6.4, 1.75, 6.4),  t: GPU_CENTER },         // 1: Orbiting to Side
-        { p: V3(9.0, 1.95, 0.0),  t: GPU_CENTER },         // 2: Full Side (3D video panel beside GPU)
-        { p: V3(5.0, 6.20, 0.0),  t: GPU_CENTER },         // 3: Climbing Over Top (Exploding)
-        { p: V3(0.6, 8.40, 0.0),  t: V3(0, 0.0, 0) },      // 4: Straight Above GPU (Full Teardown + Callouts)
-        { p: V3(-5.0, 6.00, 0.0), t: V3(-9.0, 0.15, 0) },  // 5: Flying Past, looking ahead
-        { p: V3(-9.0, 1.85, 0.0), t: V3(-18.0, 0.15, 0) }, // 6: Beyond GPU — GPU completely behind camera!
+        { p: V3(0.0, 1.35, 8.8),  t: V3(0, -0.06, 0) },     // 0: Front (original)
+        { p: V3(6.4, 1.75, 6.4),  t: GPU_CENTER },           // 1: Orbiting to Side
+        { p: V3(9.0, 1.95, 0.0),  t: GPU_CENTER },           // 2: Side (3D video panel beside GPU)
+        { p: V3(5.0, 6.20, 0.0),  t: GPU_CENTER },           // 3: Climbing Over Top (Exploding)
+        { p: V3(0.6, 8.40, 0.0),  t: V3(0, 0.0, 0) },        // 4: Straight Above GPU (Full Teardown + Callouts)
+        { p: V3(-5.0, 6.00, 0.0), t: V3(-9.0, 0.15, 0) },    // 5: Flying Past, looking ahead
+        { p: V3(-9.0, 1.85, 0.0), t: V3(-18.0, 0.15, 0) },   // 6: Beyond GPU — GPU completely behind camera!
         { p: V3(-9.0, 1.65, 0.0), t: V3(-9.0, 0.10, -9.0) }, // 7: Turning around
-        { p: V3(-8.4, 1.50, 1.6), t: V3(0, -0.08, 0) }     // 8: Looking Back at the Whole GPU on the Side!
+        { p: V3(-9.0, 1.55, 0.0), t: GPU_CENTER },           // 8: Looking Back at Whole GPU on the Side
+        { p: V3(-6.4, 1.45, 6.4), t: V3(0, -0.06, 0) },      // 9: Gliding Home
+        { p: V3(0.0, 1.35, 8.8),  t: V3(0, -0.06, 0) }       // 10: Back at Original Front Position (rectangle behind, GPU in front!)
       ];
       const CAM_SEGS = [
-        [0, 1, 0.12, 'in'],   // Front -> Orbit
-        [1, 2, 0.12, 'out'],  // Orbit -> Side
-        [2, 3, 0.13, 'in'],   // Side -> Climb Over Top
-        [3, 4, 0.15, 'lin'],  // Climb -> Straight Above (Exploded)
-        [4, 5, 0.12, 'lin'],  // Top -> Flying Past
-        [5, 6, 0.11, 'out'],  // Past -> Beyond (GPU behind camera)
-        [6, 7, 0.11, 'io'],   // Turning around
-        [7, 8, 0.14, 'out']   // Looking back at Whole GPU on the Side!
+        [0, 1, 0.09, 'in'],   // Front -> Orbit
+        [1, 2, 0.09, 'out'],  // Orbit -> Side
+        [2, 3, 0.10, 'in'],   // Side -> Climb Over Top
+        [3, 4, 0.12, 'lin'],  // Climb -> Straight Above (Exploded)
+        [4, 5, 0.10, 'lin'],  // Top -> Flying Past
+        [5, 6, 0.09, 'out'],  // Past -> Beyond (GPU behind camera)
+        [6, 7, 0.08, 'io'],   // Turning around
+        [7, 8, 0.09, 'out'],  // Looking back at Whole GPU on the Side
+        [8, 9, 0.10, 'in'],   // Gliding home
+        [9, 10, 0.10, 'out'], // Arriving back at Original Front Position
+        [10, 10, 0.04, 'io']  // Clean hold at Original Front Position before scrolling to next section
       ];
       const CAM_TOTAL = CAM_SEGS.reduce((a, s) => a + s[2], 0);
       const EASE = {
@@ -4274,18 +4299,20 @@
         spinSweepLight.intensity = effSlash * (2.4 + spinGlow * 2.2);
 
         // =====================================================================
-        // EVALUATE SPHERE_AND_PANEL_ORBIT CAMERA PATH + SINGLE GPU POSE
+        // EVALUATE FULL 10-STOP SPHERE_AND_PANEL_ORBIT CAMERA PATH + GPU POSE
         // =====================================================================
         evalCameraPath(p);
 
         const aspect = stageW / stageH;
         const hoverY = REDUCED_MOTION.matches ? 0 : Math.sin(t * 1.55) * 0.03;
 
-        // GPU smoothly lifts slightly and levels flat as we orbit from Front -> Side -> Over Top
-        const tLevel = sm(p / 0.16);
-        const gpuY = lerp(-0.14, 0.08, tLevel) * (1 - sm((p - 0.72) / 0.12)) + lerp(0, -0.10, sm((p - 0.72) / 0.12)) + hoverY * (1 - sm((p - 0.22) / 0.10) * (1 - sm((p - 0.75) / 0.10)));
+        // GPU levels flat during orbit/teardown, then smoothly returns to its iconic hero tilt as camera glides home (p: 0.78 -> 0.96)
+        const tLevel = sm(p / 0.14);
+        const tReturnHome = sm((p - 0.78) / 0.18);
+        const flatWeight = clamp(tLevel * (1 - tReturnHome));
+        const gpuY = lerp(-0.14, 0.08, flatWeight) + hoverY * (1 - sm((p - 0.18) / 0.08) * (1 - sm((p - 0.62) / 0.08)));
         gpuAssembly.position.set(0, gpuY, 0);
-        blendedQuat.copy(currentHeroQuat).slerp(FLAT_QUAT, tLevel);
+        blendedQuat.copy(currentHeroQuat).slerp(FLAT_QUAT, flatWeight);
         gpuAssembly.quaternion.copy(blendedQuat);
 
         // Responsive FOV: widens cleanly on portrait mobile (just like Sphere_and_panel_orbit: w/h < 0.8 ? 58 : 40)
@@ -4301,36 +4328,35 @@
         camera.up.set(0, 1, 0);
         camera.lookAt(tmpCamT);
 
-        // Explode as camera climbs over the top (p: 0.24 -> 0.58), then reassemble off-camera behind us (p: 0.72 -> 0.76)
-        const openAmt = sm((p - 0.24) / 0.14);
-        const resetOffCam = sm((p - 0.71) / 0.05);
+        // Explode as camera climbs over the top (p: 0.19 -> 0.50), then reassemble off-camera behind us (p: 0.59 -> 0.64)
+        const openAmt = sm((p - 0.19) / 0.12);
+        const resetOffCam = sm((p - 0.59) / 0.05);
         const explode = clamp(openAmt * (1 - resetOffCam));
 
-        // Floor reflection active in Hero, Side orbit, AND Look-Back Whole-GPU finale (Desktop + Mobile!)
+        // Floor reflection active in Hero, Side orbit, Look-Back, AND Return-Home Front Finale (Desktop + Mobile!)
         const reflStrength = clamp(1 - explode * 1.6);
         const floorY = -1.04;
         floorSheen.position.y = floorY;
         floorSheen.visible = reflStrength > 0.01;
         floorSheenUniforms.uOpacity.value = reflStrength;
 
-        gpuMirrorPivot.visible = glbLoaded && reflStrength > 0.01;
-        if (gpuMirrorPivot.visible) {
-          const distAboveFloor = Math.max(0.18, gpuAssembly.position.y - floorY);
-          gpuMirrorPivot.position.set(
+        gpuMirrorPlane.visible = glbLoaded && reflStrength > 0.01;
+        if (gpuMirrorPlane.visible) {
+          gpuMirrorPlane.position.set(0, floorY, 0);
+          gpuMirrorInner.position.set(
             gpuAssembly.position.x,
-            floorY - distAboveFloor * 0.62,
+            gpuAssembly.position.y - floorY,
             gpuAssembly.position.z
           );
-          const q = gpuAssembly.quaternion;
-          gpuMirrorPivot.quaternion.set(-q.x, q.y, -q.z, q.w);
-          const mirrorAlpha = 0.28 * reflStrength;
+          gpuMirrorInner.quaternion.copy(gpuAssembly.quaternion);
+          const mirrorAlpha = 0.24 * reflStrength;
           for (let i = 0; i < mirrorMaterials.length; i++) {
             mirrorMaterials[i].opacity = mirrorAlpha;
           }
         }
 
-        // Subtle side rim light blooms when camera turns around to look back at the whole GPU
-        sideRimLight.intensity = 1.15 * sm((p - 0.78) / 0.14);
+        // Subtle side rim light during the side look-back before returning home
+        sideRimLight.intensity = 1.15 * sm((p - 0.68) / 0.10) * (1 - sm((p - 0.86) / 0.10));
 
         // Solid Shell vs Exploded Internals
         if (glbLoaded) {
@@ -4358,11 +4384,11 @@
         }
 
         if (internalsGroup.visible) {
-          const eP = sm((p - 0.25) / 0.14) * (1 - resetOffCam);
-          const eS = sm((p - 0.26) / 0.14) * (1 - resetOffCam);
-          const eW = sm((p - 0.27) / 0.14) * (1 - resetOffCam);
-          const eC = sm((p - 0.28) / 0.14) * (1 - resetOffCam);
-          const eB = sm((p - 0.29) / 0.14) * (1 - resetOffCam);
+          const eP = sm((p - 0.20) / 0.12) * (1 - resetOffCam);
+          const eS = sm((p - 0.21) / 0.12) * (1 - resetOffCam);
+          const eW = sm((p - 0.22) / 0.12) * (1 - resetOffCam);
+          const eC = sm((p - 0.23) / 0.12) * (1 - resetOffCam);
+          const eB = sm((p - 0.24) / 0.12) * (1 - resetOffCam);
 
           // TOP LAYER: Real Photo-Textured Motherboard PCB + Die + HBM3e + VRM
           pcbGroup.position.set(0, 1.55 * eP, 0);
