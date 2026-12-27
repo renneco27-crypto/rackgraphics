@@ -334,7 +334,7 @@
       transition: filter 0.15s ease, box-shadow 0.2s ease;
     }
 
-    @media (max-width: 1080px), (orientation: portrait) {
+    @media (orientation: portrait) {
       .hero-cta {
         left: 20px;
         bottom: 20px;
@@ -342,6 +342,16 @@
         padding: 0 34px;
         font-size: 20px;
         border-radius: 7px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      .hero-cta {
+        left: 18px;
+        bottom: 14px;
+        height: 42px;
+        padding: 0 22px;
+        font-size: 14px;
       }
     }
 
@@ -3213,41 +3223,23 @@
             }
 
             vec3 finalCol = mix(nativeCol, merged, uMerge);
-            // Smooth smoked-glass edge fade (soft bottom melt + gentle top & side glass feather — zero harsh box cut)
-            float fadeBottom = smoothstep(0.0, 0.24, vUv.y);
+            // Smooth pure-glass edge fade to black (zero box sides, zero outline)
+            float fadeBottom = smoothstep(0.0, 0.28, vUv.y);
             float fadeTop    = smoothstep(1.0, 0.86, vUv.y);
-            float fadeSides  = smoothstep(0.0, 0.05, vUv.x) * smoothstep(1.0, 0.95, vUv.x);
+            float fadeSides  = smoothstep(0.0, 0.06, vUv.x) * smoothstep(1.0, 0.94, vUv.x);
             float glassAlpha = fadeBottom * fadeTop * fadeSides;
-            if (glassAlpha < 0.005) discard;
-            gl_FragColor = vec4(finalCol, glassAlpha);
+            if (glassAlpha < 0.004) discard;
+            gl_FragColor = vec4(finalCol * glassAlpha, glassAlpha);
           }
         `,
         transparent: true,
-        depthWrite: false
-      });
-
-      const panelBodyMat = new THREE.MeshStandardMaterial({
-        color: 0x101614,
-        metalness: 0.88,
-        roughness: 0.18,
-        envMapIntensity: 0.9,
-        transparent: true,
-        opacity: 0.18,
-        depthWrite: false
-      });
-      const panelBackMat = new THREE.MeshStandardMaterial({
-        color: 0x080c0a,
-        metalness: 0.78,
-        roughness: 0.28,
-        envMapIntensity: 0.6,
-        transparent: true,
-        opacity: 0.24,
-        depthWrite: false
+        depthWrite: false,
+        side: THREE.DoubleSide
       });
 
       const panelSlab = new THREE.Mesh(
-        new THREE.BoxGeometry(panelBaseW, panelBaseH, panelD),
-        [panelBodyMat, panelBodyMat, panelBodyMat, panelBodyMat, panelScreenMat, panelBackMat]
+        new THREE.PlaneGeometry(panelBaseW, panelBaseH),
+        panelScreenMat
       );
       panelSlab.renderOrder = 1;
       videoPanelGroup.add(panelSlab);
@@ -3952,6 +3944,7 @@
           const targetW = Math.min(panelBaseW, Math.max(5.8, visW * 1.02));
           const targetH = Math.min(9.6, Math.max(panelBaseH, visH * 0.78));
           videoPanelGroup.scale.set(targetW / panelBaseW, targetH / panelBaseH, 1);
+          videoPanelGroup.position.set(0, 1.10, -3.55);
           panelUniforms.uPanelAspect.value = targetW / targetH;
 
           // Scale 3D WHAT'S NEXT. plane as big as possible while ALWAYS staying inside the phone screen (90% of visible width)
@@ -3961,9 +3954,18 @@
           heroTextMesh.scale.set(textScale, textScale * 1.15, 1);
           heroTextMesh.position.set(0, 0.44, -1.65);
         } else {
-          videoPanelGroup.scale.set(1, 1, 1);
-          panelUniforms.uPanelAspect.value = panelBaseW / panelBaseH;
-          heroTextMesh.scale.set(1.22, 1.26, 1);
+          // Desktop & wide landscape: scale 3D video panel to fill the entire viewport edge-to-edge!
+          const fovRad = 38 * Math.PI / 180;
+          const dist = 12.35;
+          const visH = 2 * dist * Math.tan(fovRad * 0.5);
+          const visW = visH * aspect;
+          const targetW = visW * 1.04;
+          const targetH = Math.max(visH * 1.08, targetW / (16 / 9));
+          videoPanelGroup.scale.set(targetW / panelBaseW, targetH / panelBaseH, 1);
+          videoPanelGroup.position.set(0, 0.45, -3.55);
+          panelUniforms.uPanelAspect.value = targetW / targetH;
+
+          heroTextMesh.scale.set(1.18, 1.22, 1);
           heroTextMesh.position.set(0, 0.36, -1.65);
         }
 
