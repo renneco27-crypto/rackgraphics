@@ -3291,12 +3291,12 @@
         heroTextCtx.fillText('WHAT’S NEXT.', w * 0.5, h * 0.57);
         heroTextCtx.restore();
 
-        // Kicker: BUILT FOR — left-aligned directly above the 'W' of WHAT'S NEXT.
+        // Kicker: BUILT FOR — left-aligned cleanly above the 'W' of WHAT'S NEXT.
         const leftEdge = w * 0.5 - headlineW * 0.5;
         heroTextCtx.textAlign = 'left';
         heroTextCtx.fillStyle = '#e6e9ec';
         heroTextCtx.font = '500 42px "JetBrains Mono", monospace';
-        heroTextCtx.fillText('B U I L T   F O R', leftEdge + 6, h * 0.17);
+        heroTextCtx.fillText('B U I L T   F O R', leftEdge + 6, h * 0.12);
 
         heroTextTex.needsUpdate = true;
       }
@@ -3929,11 +3929,11 @@
           videoPanelGroup.scale.set(targetW / panelBaseW, targetH / panelBaseH, 1);
           panelUniforms.uPanelAspect.value = targetW / targetH;
 
-          // Scale 3D WHAT'S NEXT. plane HUGE (~104% of visible width at z=-1.65) right BEHIND the GPU!
+          // Scale 3D WHAT'S NEXT. plane as big as possible while ALWAYS staying inside the phone screen (90% of visible width)
           const textDist = 8.8 - (-1.65);
           const textVisW = 2 * textDist * Math.tan(fovRad * 0.5) * aspect;
-          const textScale = Math.max(0.62, Math.min(1.26, (textVisW * 1.04) / heroTextBaseW));
-          heroTextMesh.scale.set(textScale, textScale * 1.12, 1);
+          const textScale = Math.min(1.22, (textVisW * 0.90) / heroTextBaseW);
+          heroTextMesh.scale.set(textScale, textScale * 1.15, 1);
           heroTextMesh.position.set(0, 0.44, -1.65);
         } else {
           videoPanelGroup.scale.set(1, 1, 1);
