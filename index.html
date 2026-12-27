@@ -848,12 +848,24 @@
         filter 0.48s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .metric-2:hover .blade-floor-shadow {
+    @media (hover: hover) {
+      .metric-2:hover .blade-floor-shadow {
+        transform: scale(0.84, 0.72);
+        opacity: 0.48;
+      }
+
+      .metric-2:hover .blade-fly-img {
+        transform: translateY(-48px) scale(1.06) rotate(-1.2deg);
+        filter: drop-shadow(0 36px 28px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 18px rgba(181, 214, 61, 0.14));
+      }
+    }
+
+    .metric-2.popped .blade-floor-shadow {
       transform: scale(0.84, 0.72);
       opacity: 0.48;
     }
 
-    .metric-2:hover .blade-fly-img {
+    .metric-2.popped .blade-fly-img {
       transform: translateY(-48px) scale(1.06) rotate(-1.2deg);
       filter: drop-shadow(0 36px 28px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 18px rgba(181, 214, 61, 0.14));
     }
@@ -1829,7 +1841,6 @@
         right: 4%;
         bottom: 32%;
       }
-      .metric-2:hover .blade-fly-img,
       .metric-2.popped .blade-fly-img {
         transform: translateY(-28px) scale(1.06) rotate(-1.4deg);
         filter: drop-shadow(0 30px 24px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 16px rgba(181, 214, 61, 0.2));
@@ -2607,22 +2618,22 @@
       rimTop.position.set(3.5, 4.2, -3.5);
       scene.add(rimTop);
 
-      // Core neon under-glow light (subtle at rest, medium-bright when swiped)
-      const neonUnderLight = new THREE.PointLight(0xc8fa12, 1.4, 11.0, 1.5);
-      neonUnderLight.position.set(0.0, -1.22, 1.05);
+      // Subtle, tight-range neon under-rim (never washes the whole GPU green)
+      const neonUnderLight = new THREE.PointLight(0xc8fa12, 0.0, 4.2, 2.4);
+      neonUnderLight.position.set(0.0, -1.28, 0.85);
       scene.add(neonUnderLight);
 
-      // Dynamic neon reflection light that sweeps across the GPU faces when spun
-      const spinSweepLight = new THREE.PointLight(0xd8ff2a, 0.3, 10.0, 1.4);
-      spinSweepLight.position.set(0.6, 0.45, 2.2);
+      // Tight specular mirror-streak light that glides across the metal face
+      const spinSweepLight = new THREE.PointLight(0xeaff7a, 0.0, 3.9, 2.2);
+      spinSweepLight.position.set(0.24, -0.35, 1.85);
       scene.add(spinSweepLight);
 
-      // Travelling neon arc pulse light
-      const pulsePoint = new THREE.PointLight(0xcaf618, 0.6, 9.5, 1.6);
+      // Localized specular glint tracking the moving tip of the neon slash
+      const pulsePoint = new THREE.PointLight(0xdcff4a, 0.0, 3.6, 2.3);
       pulsePoint.position.set(-0.9, -1.16, 1.25);
       scene.add(pulsePoint);
 
-      // Coded Neon Light Physics (Directional Swipe-Revealed Medium Glow)
+      // Coded Neon Light Physics (True Directional Drag-Revealed Slash)
       const neonGroup = new THREE.Group();
       neonGroup.position.set(0, -1.24, 0.15);
       scene.add(neonGroup);
@@ -2670,20 +2681,20 @@
             varying vec2 vUv;
 
             void main() {
-              if (uSlashReveal < 0.005) discard;
-              float edgeFade = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
+              if (uSlashReveal < 0.005 || uRevealProg < 0.005) discard;
+              float edgeFade = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
+              // dirX = 0 at swipe start edge, 1 at swipe destination edge
               float dirX = uSwipeDir >= 0.0 ? vUv.x : (1.0 - vUv.x);
-              float slashHead = smoothstep(uRevealProg + 0.06, uRevealProg - 0.18, dirX);
-              float leadGlint = exp(-pow(dirX - (uRevealProg - 0.05), 2.0) * 32.0) * 0.45;
+              float slashHead = smoothstep(uRevealProg + 0.015, uRevealProg - 0.055, dirX);
+              float leadGlint = exp(-pow(dirX - (uRevealProg - 0.015), 2.0) * 120.0) * 0.75;
               float crossDist = abs(vUv.y - 0.5) * 2.0;
-              float core = exp(-crossDist * crossDist * 14.0);
-              float halo = exp(-crossDist * crossDist * 3.0);
-              float travel = 0.78 + 0.22 * sin(vUv.x * 9.0 - uTime * (uSpeed + uSpinBoost * 2.2) * uSwipeDir + uPhase);
-              float hotspot = exp(-pow((vUv.x - 0.46), 2.0) * 6.5) * 0.45 + 0.55;
-              vec3 col = mix(uGlowColor, uCoreColor, clamp(core * 0.72 + leadGlint * 0.4, 0.0, 1.0));
-              float mediumGain = uIntensity * 0.56 * (0.75 + uSpinBoost * 0.55);
-              float alpha = (core * 0.92 + halo * 0.36 + leadGlint * core) * edgeFade * travel * hotspot * slashHead * uSlashReveal * mediumGain;
-              gl_FragColor = vec4(col * (0.92 + core * 0.48), clamp(alpha, 0.0, 0.82));
+              float core = exp(-crossDist * crossDist * 16.0);
+              float halo = exp(-crossDist * crossDist * 3.2);
+              float travel = 0.82 + 0.18 * sin(vUv.x * 8.0 - uTime * uSpeed * uSwipeDir + uPhase);
+              vec3 col = mix(uGlowColor, uCoreColor, clamp(core * 0.78 + leadGlint * 0.5, 0.0, 1.0));
+              float mediumGain = uIntensity * 0.56;
+              float alpha = (core * 0.95 + halo * 0.32 + leadGlint * core) * edgeFade * travel * slashHead * uSlashReveal * mediumGain;
+              gl_FragColor = vec4(col * (0.94 + core * 0.45), clamp(alpha, 0.0, 0.84));
             }
           `,
           transparent: true,
@@ -2824,7 +2835,6 @@
       scene.add(gpuMirrorPivot);
 
       const gpuMaterials = [];
-      const NEON_EMISSIVE_COLOR = new THREE.Color(0xb8f014);
 
       function normalizeModel(root, targetMaxDim) {
         const box = new THREE.Box3().setFromObject(root);
@@ -2844,13 +2854,13 @@
         model.traverse((obj) => {
           if (obj.isMesh && obj.material) {
             obj.material.side = THREE.FrontSide;
-            obj.material.envMapIntensity = 1.2;
+            obj.material.envMapIntensity = 1.15;
             if (obj.material.metalness !== undefined) {
-              obj.material.metalness = Math.max(obj.material.metalness, 0.72);
-              obj.material.roughness = Math.min(obj.material.roughness, 0.34);
+              obj.material.metalness = Math.max(obj.material.metalness, 0.78);
+              obj.material.roughness = Math.min(obj.material.roughness, 0.30);
             }
             if (obj.material.emissive) {
-              obj.material.emissive.copy(NEON_EMISSIVE_COLOR);
+              obj.material.emissive.setHex(0x000000);
               obj.material.emissiveIntensity = 0.0;
             }
             gpuMaterials.push(obj.material);
@@ -2882,7 +2892,7 @@
       let spinGlow = 0;
       let slashReveal = 0;
       let revealProg = 0;
-      let swipeDir = 1.0;
+      let swipeDir = 0; // 0 = unlocked, +1 = left->right, -1 = right->left
       const targetQuat = INITIAL_QUAT.clone();
       const currentQuat = INITIAL_QUAT.clone();
       const WORLD_X = new THREE.Vector3(1, 0, 0);
@@ -2930,6 +2940,10 @@
         isDragging = true;
         lastX = e.clientX;
         lastY = e.clientY;
+        if (slashReveal < 0.08) {
+          revealProg = 0;
+          swipeDir = 0;
+        }
         container.style.cursor = 'grabbing';
         container.setPointerCapture(e.pointerId);
       });
@@ -2944,18 +2958,28 @@
           velX = dy * 0.0095;
           applyTrackballDelta(velY, velX);
 
-          // Set directional neon slash origin from swipe direction
-          if (Math.abs(dx) > 1.5) {
-            const nextDir = dx > 0 ? 1.0 : -1.0;
-            if (nextDir !== swipeDir) {
-              swipeDir = nextDir;
-              revealProg = Math.min(revealProg, 0.25);
+          // Advance or retract the neon slash strictly proportional to drag distance & direction
+          const span = Math.max(180, container.clientWidth * 0.55);
+          if (Math.abs(dx) > 0.8) {
+            const step = dx / span;
+            if (swipeDir === 0) {
+              swipeDir = dx > 0 ? 1.0 : -1.0;
             }
-          }
-          const swipeMag = Math.hypot(dx, dy);
-          if (swipeMag > 1.0) {
-            revealProg = Math.min(1.22, revealProg + swipeMag * 0.014);
-            slashReveal = Math.min(1.0, slashReveal + 0.18);
+            const signedDelta = step * swipeDir;
+            revealProg += signedDelta;
+            if (revealProg < 0) {
+              // Crossed zero — flip direction so swiping back draws from the opposite side
+              swipeDir = -swipeDir;
+              revealProg = Math.min(1.05, -revealProg);
+            } else {
+              revealProg = Math.min(1.05, revealProg);
+            }
+            if (revealProg > 0.01) {
+              slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
+            }
+          } else if (Math.abs(dy) > 1.0 && swipeDir !== 0) {
+            revealProg = Math.min(1.05, revealProg + Math.abs(dy) / (span * 1.4));
+            slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
           }
         } else {
           container.style.cursor = isPointerOverGPU(e.clientX, e.clientY) ? 'grab' : 'default';
@@ -3016,28 +3040,29 @@
           applyTrackballDelta(velY, velX);
           velY *= 0.945;
           velX *= 0.945;
-        }
-
-        // Total 3D angular spin energy -> medium-intensity neon charge & directional slash reveal
-        const angularSpeed = Math.hypot(velX, velY);
-        const spinEnergy = Math.min(1.0, angularSpeed * 24.0);
-        const lerpRate = spinEnergy > spinGlow ? 0.2 : 0.045;
-        spinGlow += (spinEnergy - spinGlow) * lerpRate;
-
-        if (spinEnergy > 0.04 || isDragging) {
-          revealProg = Math.min(1.22, revealProg + 0.055);
-          slashReveal += (1.0 - slashReveal) * 0.16;
-        } else {
-          slashReveal += (0.0 - slashReveal) * 0.038;
-          if (slashReveal < 0.015) {
-            slashReveal = 0;
-            revealProg = 0;
+          // Coasting momentum gently extends the slash only as far as the GPU actually keeps spinning
+          if (swipeDir !== 0 && Math.abs(velY) > 0.002) {
+            revealProg = Math.min(1.05, revealProg + Math.abs(velY) * 0.32);
           }
         }
 
+        const angularSpeed = Math.hypot(velX, velY);
+        const spinEnergy = Math.min(1.0, angularSpeed * 22.0);
+        spinGlow += (spinEnergy - spinGlow) * (spinEnergy > spinGlow ? 0.18 : 0.045);
+
+        if (!isDragging && angularSpeed < 0.004) {
+          slashReveal += (0.0 - slashReveal) * 0.032;
+          if (slashReveal < 0.012) {
+            slashReveal = 0;
+            revealProg = 0;
+            swipeDir = 0;
+          }
+        }
+
+        const activeDir = swipeDir === 0 ? 1.0 : swipeDir;
         neonUniforms.uSpinBoost.value = spinGlow;
         neonUniforms.uSlashReveal.value = slashReveal;
-        neonUniforms.uSwipeDir.value = swipeDir;
+        neonUniforms.uSwipeDir.value = activeDir;
         neonUniforms.uRevealProg.value = revealProg;
 
         const hoverY = Math.sin(t * 1.55) * 0.03;
@@ -3050,33 +3075,24 @@
           gpuMirrorPivot.quaternion.set(-currentQuat.x, currentQuat.y, -currentQuat.z, currentQuat.w);
         }
 
-        // Medium-intensity physical neon reflections across GPU metal surfaces
-        const arcT = swipeDir >= 0
-          ? Math.min(0.88, Math.max(0.12, revealProg * 0.78))
-          : Math.min(0.88, Math.max(0.12, 1.0 - revealProg * 0.78));
-        const lp = mainCurve.getPoint(arcT);
-        pulsePoint.position.set(lp.x, lp.y - 1.05, lp.z + 0.35);
-        pulsePoint.intensity = 0.6 + slashReveal * (3.2 + spinGlow * 3.8);
+        // Localized specular mirror-streak tracking the moving tip of the neon slash
+        const clampedProg = Math.min(1.0, Math.max(0.0, revealProg));
+        const arcT = activeDir >= 0 ? clampedProg : (1.0 - clampedProg);
+        const lp = mainCurve.getPoint(Math.min(0.95, Math.max(0.05, arcT)));
+        pulsePoint.position.set(lp.x * 0.65, -0.78, lp.z + 0.45);
+        pulsePoint.intensity = slashReveal * (2.6 + spinGlow * 2.4);
 
-        neonUnderLight.intensity = 1.4 + slashReveal * (4.6 + spinGlow * 4.2);
+        // Tight subtle under-rim reflection (never floods the whole GPU green)
+        neonUnderLight.intensity = slashReveal * (1.5 + spinGlow * 1.1);
 
-        const sweepAngle = t * 2.2 * swipeDir + spinGlow * 3.2;
-        spinSweepLight.position.set(
-          0.24 + Math.cos(sweepAngle) * 2.4,
-          -0.2 + Math.sin(sweepAngle * 0.7) * 1.0,
-          1.8 + Math.sin(sweepAngle) * 1.1
-        );
-        spinSweepLight.intensity = 0.3 + slashReveal * (2.6 + spinGlow * 5.2);
+        // Crisp shiny mirror streak gliding across the brushed metal face along the swipe axis
+        const streakX = activeDir >= 0
+          ? -1.6 + clampedProg * 3.4
+          :  1.8 - clampedProg * 3.4;
+        spinSweepLight.position.set(streakX, -0.25, 1.75);
+        spinSweepLight.intensity = slashReveal * (2.4 + spinGlow * 2.2);
 
-        // Medium GPU surface brightening & lime sheen while spinning
-        for (let i = 0; i < gpuMaterials.length; i++) {
-          const mat = gpuMaterials[i];
-          mat.envMapIntensity = 1.2 + slashReveal * 0.45 + spinGlow * 0.35;
-          if (mat.emissive) {
-            mat.emissiveIntensity = slashReveal * (0.04 + spinGlow * 0.14);
-          }
-        }
-        renderer.toneMappingExposure = 1.18 + slashReveal * 0.08 + spinGlow * 0.06;
+        renderer.toneMappingExposure = 1.22;
 
         renderer.render(scene, camera);
       }
