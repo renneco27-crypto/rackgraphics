@@ -3344,20 +3344,20 @@
 
       // PHYSICALLY EXACT PLANAR FLOOR REFLECTION USING THREE.JS OFFICIAL REFLECTOR
       // Clips strictly to the horizontal floor plane — NEVER pokes above the floor or into the black void!
-      const floorY = -1.24;
-      const reflRes = IS_MOBILE ? 384 : 640;
-      const floorReflector = new Reflector(new THREE.PlaneGeometry(9.6, 5.2), {
+      const floorY = -1.14;
+      const reflRes = IS_MOBILE ? 512 : 768;
+      const floorReflector = new Reflector(new THREE.PlaneGeometry(10.4, 5.8), {
         clipBias: 0.003,
         textureWidth: reflRes,
         textureHeight: reflRes,
-        color: 0x4b524d
+        color: 0xe6ece8
       });
       floorReflector.rotation.x = -Math.PI / 2;
-      floorReflector.position.set(0, floorY, 0.15);
+      floorReflector.position.set(0, floorY, 0.2);
       floorReflector.renderOrder = 1;
       scene.add(floorReflector);
 
-      // Soft dark radial vignette mask just above the Reflector so the floor rectangle edges melt seamlessly into #000000
+      // Soft dark radial vignette mask just above the Reflector so the floor edges melt into #000000 while keeping the center reflection crisp & visible
       const floorFadeMat = new THREE.ShaderMaterial({
         uniforms: {
           uFadeOpacity: { value: 1.0 }
@@ -3375,18 +3375,17 @@
           void main() {
             vec2 p = (vUv - 0.5) * 2.0;
             float r = length(p);
-            // Darken toward edges (0 at center -> 1 pure black at edge) + subtle dark tint over mirror
-            float edge = smoothstep(0.32, 0.96, r);
-            float alpha = mix(0.42, 1.0, edge) * uFadeOpacity;
+            float edge = smoothstep(0.58, 0.98, r);
+            float alpha = mix(0.04, 1.0, edge) * uFadeOpacity;
             gl_FragColor = vec4(0.0, 0.0, 0.0, clamp(alpha, 0.0, 1.0));
           }
         `,
         transparent: true,
         depthWrite: false
       });
-      const floorFadeMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.7, 5.3), floorFadeMat);
+      const floorFadeMesh = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 5.9), floorFadeMat);
       floorFadeMesh.rotation.x = -Math.PI / 2;
-      floorFadeMesh.position.set(0, floorY + 0.006, 0.15);
+      floorFadeMesh.position.set(0, floorY + 0.006, 0.2);
       floorFadeMesh.renderOrder = 2;
       scene.add(floorFadeMesh);
 
@@ -3991,14 +3990,14 @@
         const rect = container.getBoundingClientRect();
         const nx = (clientX - rect.left) / rect.width;
         const ny = (clientY - rect.top) / rect.height;
-        return nx >= 0.16 && nx <= 0.84 && ny >= 0.24 && ny <= 0.78;
+        return nx >= 0.14 && nx <= 0.86 && ny >= 0.28 && ny <= 0.72;
       }
 
-      function isPointerInSmallVerticalBox(clientX, clientY) {
+      function isPointerInVerticalTiltZone(clientX, clientY) {
         const rect = container.getBoundingClientRect();
         const nx = (clientX - rect.left) / rect.width;
         const ny = (clientY - rect.top) / rect.height;
-        return nx >= 0.38 && nx <= 0.62 && ny >= 0.44 && ny <= 0.60;
+        return nx >= 0.22 && nx <= 0.78 && ny >= 0.34 && ny <= 0.66;
       }
 
       container.addEventListener('touchstart', (e) => {
@@ -4009,7 +4008,7 @@
           touchMode = 'pending';
           startX = lastX = tx;
           startY = lastY = ty;
-          dragStartInVerticalBox = isPointerInSmallVerticalBox(tx, ty);
+          dragStartInVerticalBox = isPointerInVerticalTiltZone(tx, ty);
         } else {
           touchMode = 'scroll';
         }
@@ -4023,13 +4022,10 @@
           const adx = Math.abs(tx - startX);
           const ady = Math.abs(ty - startY);
           if (adx > 4 || ady > 4) {
-            if (adx > ady * 1.15) {
+            if (adx > ady * 1.05 || dragStartInVerticalBox) {
               touchMode = 'spin';
               isDragging = true;
               if (slashReveal < 0.08) { revealProg = 0; swipeDir = 0; }
-            } else if (dragStartInVerticalBox) {
-              touchMode = 'spin';
-              isDragging = true;
             } else {
               touchMode = 'scroll';
               isDragging = false;
@@ -4043,7 +4039,7 @@
           lastX = tx;
           lastY = ty;
           velY = dx * 0.0095;
-          velX = dragStartInVerticalBox ? dy * 0.0095 : 0;
+          velX = dy * 0.0095;
           applyTrackballDelta(velY, velX);
           const span = Math.max(180, stageW * 0.55);
           if (Math.abs(dx) > 0.8) {
@@ -4053,6 +4049,10 @@
             if (revealProg < 0) { swipeDir = -swipeDir; revealProg = Math.min(1.05, -revealProg); }
             else { revealProg = Math.min(1.05, revealProg); }
             if (revealProg > 0.01) slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
+          } else if (Math.abs(dy) > 1.0) {
+            if (swipeDir === 0) swipeDir = 1.0;
+            revealProg = Math.min(1.05, revealProg + Math.abs(dy) / (span * 1.4));
+            slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
           }
         }
       }, { passive: false });
@@ -4064,7 +4064,7 @@
         if (e.pointerType === 'touch' || smoothScroll > 0.06) return;
         if (!isPointerOverGPU(e.clientX, e.clientY)) return;
         isDragging = true;
-        dragStartInVerticalBox = isPointerInSmallVerticalBox(e.clientX, e.clientY);
+        dragStartInVerticalBox = true;
         lastX = e.clientX;
         lastY = e.clientY;
         if (slashReveal < 0.08) { revealProg = 0; swipeDir = 0; }
@@ -4080,7 +4080,7 @@
           lastX = e.clientX;
           lastY = e.clientY;
           velY = dx * 0.0095;
-          velX = dragStartInVerticalBox ? dy * 0.0095 : 0;
+          velX = dy * 0.0095;
           applyTrackballDelta(velY, velX);
           const span = Math.max(180, stageW * 0.55);
           if (Math.abs(dx) > 0.8) {
@@ -4090,7 +4090,8 @@
             if (revealProg < 0) { swipeDir = -swipeDir; revealProg = Math.min(1.05, -revealProg); }
             else { revealProg = Math.min(1.05, revealProg); }
             if (revealProg > 0.01) slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
-          } else if (dragStartInVerticalBox && Math.abs(dy) > 1.0 && swipeDir !== 0) {
+          } else if (Math.abs(dy) > 1.0) {
+            if (swipeDir === 0) swipeDir = 1.0;
             revealProg = Math.min(1.05, revealProg + Math.abs(dy) / (span * 1.4));
             slashReveal = Math.min(1.0, Math.max(slashReveal, Math.min(1.0, revealProg * 2.5)));
           }
