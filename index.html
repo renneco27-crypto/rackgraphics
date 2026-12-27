@@ -393,10 +393,10 @@
       background: conic-gradient(
         from var(--shine-angle),
         transparent 0deg,
-        transparent 285deg,
-        rgba(196, 221, 14, 0.18) 315deg,
-        rgba(217, 246, 25, 0.85) 342deg,
-        rgba(248, 255, 196, 0.95) 352deg,
+        transparent 292deg,
+        rgba(255, 255, 255, 0.08) 318deg,
+        rgba(255, 255, 255, 0.42) 342deg,
+        rgba(255, 255, 255, 0.85) 352deg,
         transparent 360deg
       );
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -405,15 +405,15 @@
       mask-composite: exclude;
       pointer-events: none;
       z-index: 8;
-      animation: borderShineOrbit 5.8s linear infinite;
+      animation: borderShineOrbit 17s linear infinite;
     }
 
-    .code-card::after        { animation-delay: -1.4s; animation-duration: 6.4s; }
-    .metric-1::after         { animation-delay: -2.6s; animation-duration: 5.5s; }
-    .metric-2-base-wrap::before { animation-delay: -0.9s; animation-duration: 5.2s; z-index: 4; }
-    .metric-3::after         { animation-delay: -3.8s; animation-duration: 6.1s; }
-    .gpus-card::after        { animation-delay: -1.9s; animation-duration: 6.8s; }
-    .regions-card::after     { animation-delay: -4.2s; animation-duration: 5.9s; }
+    .code-card::after        { animation-delay: -4s;  animation-duration: 19s; }
+    .metric-1::after         { animation-delay: -7s;  animation-duration: 16s; }
+    .metric-2-base-wrap::before { animation-delay: -2s; animation-duration: 15s; z-index: 4; }
+    .metric-3::after         { animation-delay: -11s; animation-duration: 18s; }
+    .gpus-card::after        { animation-delay: -5s;  animation-duration: 20s; }
+    .regions-card::after     { animation-delay: -13s; animation-duration: 17.5s; }
 
     .ship-card {
       position: relative;
