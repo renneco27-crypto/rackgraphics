@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Solid near-black #0A0B07 rounded square background -->
+  <rect width="64" height="64" rx="14" fill="#0A0B07"/>
+  <!-- Bold, condensed geometric 'R' in neon lime #B5D63D with sharp angled cuts -->
+  <path d="M12 10H36.5L43 16.5V29.5L36 36L45 54H33.5L25.5 37.5H21.5V54H12V10ZM21.5 18.5V29H31.5L34 26.5V21L31.5 18.5H21.5Z" fill="#B5D63D"/>
+  <!-- Small square dot at bottom right -->
+  <rect x="46.5" y="45" width="9" height="9" fill="#B5D63D"/>
+</svg>

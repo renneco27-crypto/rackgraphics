@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 136" fill="none">
+  <defs>
+    <linearGradient id="wordCrimson" x1="134" y1="120" x2="284" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CC0022"/>
+      <stop offset="50%" stop-color="#FF1A35"/>
+      <stop offset="100%" stop-color="#FF4255"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 'R' — Riot-inspired heavy angular esports letterform (y = 20..118) -->
+  <path d="M16 20H88L106 36V64L88 78L112 118H83L62 81H42V118H16V20ZM42 41V61H75L81 55V46L75 41H42Z" fill="#F4F5F7"/>
+
+  <!-- 'A' — INTEGRATED LOGO MARK (Flush baseline y=118, apex y=16, ROG predator eye + Riot faceted gauntlet shards) -->
+  <g transform="translate(120, 4)">
+    <!-- Detached lower-left ROG wing / Riot thumb strike shard -->
+    <path d="M6 70L29 88L19 114L4 93L6 70Z" fill="url(#wordCrimson)"/>
+    <!-- Lower-left faceted knuckle pillar -->
+    <path d="M26 114L43 74L64 64L46 114H26Z" fill="url(#wordCrimson)"/>
+    <!-- Apex hood + swept ROG upper predator brow blade -->
+    <path d="M47 64L69 12H91L105 46C121 39 138 33 156 29C141 42 121 53 96 63L81 29L68 55L47 64Z" fill="url(#wordCrimson)"/>
+    <!-- Lower ROG predator-eye crossbar + right descending leg -->
+    <path d="M54 88C84 74 118 57 155 43C143 58 127 69 112 77L129 114H104L94 89C81 94 67 97 51 97L54 88Z" fill="url(#wordCrimson)"/>
+  </g>
+
+  <!-- 'Z' — Matching razor shear & notched upper-left chamfer (y = 20..118) -->
+  <path d="M292 20H392L385 40L329 96H394V118H286L293 98L350 42H285L292 20Z" fill="#F4F5F7"/>
+
+  <!-- 'E' — Heavy industrial block with swept blade-angle middle tongue (y = 20..118) -->
+  <path d="M412 20H510L503 42H438V58H495L487 78H438V96H512V118H412V20Z" fill="#F4F5F7"/>
+
+  <!-- Crimson terminal square accent -->
+  <rect x="526" y="102" width="16" height="16" fill="#FF1A35"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 128" fill="none">
+  <defs>
+    <linearGradient id="razeCrimson" x1="12" y1="116" x2="152" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CC0022"/>
+      <stop offset="50%" stop-color="#FF1A35"/>
+      <stop offset="100%" stop-color="#FF4255"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. Left ROG-meets-Riot detached thumb/wing strike shard (uniform 7px channel) -->
+  <path d="M6 70L29 88L19 114L4 93L6 70Z" fill="url(#razeCrimson)"/>
+
+  <!-- 2. Upper predator brow & faceted Riot knuckle-slotted left armor slope of the 'A' -->
+  <!-- Lower-left knuckle segment -->
+  <path d="M26 114L43 74L64 64L46 114H26Z" fill="url(#razeCrimson)"/>
+
+  <!-- Upper apex hood + ROG swept upper brow blade (with crisp knuckle notch on left) -->
+  <path d="M47 64L69 12H91L105 46C121 39 138 33 156 29C141 42 121 53 96 63L81 29L68 55L47 64Z" fill="url(#razeCrimson)"/>
+
+  <!-- 3. Lower ROG predator-eye hooked crossbar + right descending leg of the 'A' -->
+  <!-- Sweeps from inner-left (55, 93) up-right to a needle blade tip (154, 43), hooking down into the right leg (132, 114) while carving a sharp triangular eye slit inside! -->
+  <path d="M54 88C84 74 118 57 155 43C143 58 127 69 112 77L129 114H104L94 89C81 94 67 97 51 97L54 88ZM91 71L73 80C80 80 88 78 95 75L91 71Z" fill="url(#razeCrimson)"/>
+</svg>

@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RACK. — Built For What's Next</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #000000;
+      --card-bg: #050706;
+      --card-border: #1a1e1c;
+      --lime: #c4dd0e;
+      --lime-bright: #d9f619;
+      --lime-panel: #b5d63d;
+      --lime-card: #c7d604;
+      --text-main: #f2efe7;
+      --text-cream: #ede8d0;
+      --text-muted: #8b8f89;
+      --text-dim: #5e625c;
+      --container-max: 1320px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: #000000;
+    }
+
+    body {
+      width: 100%;
+      min-height: 100vh;
+      background: #000000;
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* --------------------------------------------------
+       1. FULL-WIDTH DESKTOP TOP NAVIGATION (RACK.)
+    -------------------------------------------------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 56px;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #161918;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 clamp(24px, 3.2vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .rack-logo-svg {
+      height: 24px;
+      width: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Predator-Slash 2-Beat Logo Ignition */
+    @keyframes letterSnap {
+      0% { opacity: 0; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gauntletSlam {
+      0% { opacity: 0; transform: translate(-6px, 10px) scale(0.92); }
+      65% { opacity: 1; transform: translate(1px, -1px) scale(1.02); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1); }
+    }
+
+    @keyframes bladeSlash {
+      0% {
+        opacity: 0;
+        transform: translateX(-22px) scaleX(0.75);
+        filter: drop-shadow(0 0 0 rgba(196, 221, 14, 0));
+      }
+      55% {
+        opacity: 1;
+        transform: translateX(3px) scaleX(1.03);
+        filter: drop-shadow(0 0 18px rgba(217, 246, 25, 0.85));
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scaleX(1);
+        filter: drop-shadow(0 0 6px rgba(196, 221, 14, 0.25));
+      }
+    }
+
+    .rack-ignite .glyph-letter {
+      animation: letterSnap 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .rack-ignite .emblem-gauntlet {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: gauntletSlam 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+    }
+    .rack-ignite .emblem-blade {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: bladeSlash 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+    }
+
+    .nav-brand:hover .emblem-blade {
+      filter: drop-shadow(0 0 12px rgba(217, 246, 25, 0.7));
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(32px, 4.5vw, 72px);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links a,
+    .nav-console {
+      color: #969a94;
+      text-decoration: none;
+      transition: color 0.16s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-console:hover {
+      color: var(--lime);
+    }
+
+    .nav-console {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #c2c5bf;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Shared Tactile Lime CTA */
+    .cta-lime {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--lime);
+      color: #0a0d02;
+      border: none;
+      border-radius: 7px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 0 22px;
+      height: 46px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(196, 221, 14, 0.18);
+      transition: filter 0.15s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    }
+
+    .cta-lime:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 6px 28px rgba(196, 221, 14, 0.34);
+      transform: translateY(-1px);
+    }
+
+    .cta-lime:active {
+      transform: translateY(1px);
+    }
+
+    .cta-lime .arrow {
+      transition: transform 0.16s ease;
+    }
+
+    .cta-lime:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    /* --------------------------------------------------
+       2. HERO STAGE (16:9 LANDSCAPE, NO GPU + PURE HTML TYPE + MODEL SLOT)
+    -------------------------------------------------- */
+    .hero-wrap {
+      width: 100%;
+      background: #000000;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero {
+      position: relative;
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      max-height: 760px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, #000000 0%, transparent 6%, transparent 94%, #000000 100%),
+        linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 18%, transparent 82%, #000000 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Pure-Code Centered Hero Typography Layer (z-index: 2, sits BEHIND the 3D GPU + Wings WebGL stage) */
+    .hero-type-layer {
+      position: absolute;
+      left: 50%;
+      top: 39%;
+      transform: translate(-50%, -50%);
+      width: 84%;
+      max-width: 1240px;
+      z-index: 2;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(11px, 0.95vw, 14px);
+      font-weight: 500;
+      letter-spacing: 0.36em;
+      color: #c5c3ba;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      padding-left: 0.5%;
+      text-align: left;
+    }
+
+    .hero-headline {
+      font-family: 'Bebas Neue', 'Oswald', sans-serif;
+      font-size: clamp(92px, 18.2vw, 264px);
+      font-weight: 400;
+      line-height: 0.84;
+      letter-spacing: 0.012em;
+      color: #efece1;
+      text-transform: uppercase;
+      text-align: center;
+      white-space: nowrap;
+      text-shadow: 0 12px 42px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Full-Hero Transparent Three.js WebGL Stage (Spinnable 3D GPU + Hover-Only Wings + GLSL Neon Light Physics) */
+    .hero-3d-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      touch-action: pan-y;
+    }
+
+    .hero-3d-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .gpu-spin-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 4.4%;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(208, 224, 128, 0.65);
+      background: rgba(6, 9, 5, 0.68);
+      border: 1px solid rgba(196, 221, 14, 0.22);
+      padding: 5px 12px;
+      border-radius: 99px;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.35s ease;
+    }
+
+    .hero-controls-layer {
+      position: absolute;
+      inset: 0;
+      width: 85%;
+      max-width: 1260px;
+      margin: 0 auto;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .hero-cta {
+      position: absolute;
+      left: 0.4%;
+      bottom: 20.5%;
+      pointer-events: auto;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 4px;
+      background: #b9e408;
+      font-size: 14px;
+    }
+
+    .hero-specs-caption {
+      position: absolute;
+      right: -3.5%;
+      bottom: 4.2%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(11px, 0.88vw, 13px);
+      color: #a4a8a1;
+      letter-spacing: 0.02em;
+    }
+
+    /* --------------------------------------------------
+       MAIN RESPONSIVE DESKTOP CONTAINER
+    -------------------------------------------------- */
+    .container {
+      width: min(var(--container-max), calc(100% - 72px));
+      margin: 0 auto;
+    }
+
+    /* --------------------------------------------------
+       3. ROW 2: SHIP AI + PYTHON IDE CARD
+    -------------------------------------------------- */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    .ship-card {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid #202620;
+      background:
+        radial-gradient(280px 160px at 120px 86%, rgba(176, 212, 14, 0.24), rgba(176, 212, 14, 0.05) 58%, transparent 82%),
+        linear-gradient(180deg, #070908 0%, #040605 100%);
+      padding: clamp(34px, 3.4vw, 48px) clamp(28px, 2.8vw, 38px) 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 356px;
+      overflow: hidden;
+    }
+
+    .ship-title {
+      font-family: 'Bebas Neue', 'Oswald', sans-serif;
+      font-size: clamp(54px, 5.8vw, 84px);
+      font-weight: 400;
+      line-height: 0.94;
+      letter-spacing: 0.024em;
+      color: #f3f1e9;
+      text-transform: uppercase;
+    }
+
+    .ship-sub {
+      margin-top: 12px;
+      font-size: clamp(15px, 1.3vw, 18.5px);
+      line-height: 1.38;
+      color: #8d908b;
+      max-width: 340px;
+    }
+
+    .ship-cta-wrap {
+      margin-top: 26px;
+    }
+
+    /* Code Editor Card */
+    .code-card {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid #1b1f1d;
+      background: #050706;
+      overflow: hidden;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 356px;
+    }
+
+    .code-header {
+      height: 42px;
+      border-bottom: 1px solid #151817;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 0 16px;
+      background: #080a09;
+    }
+
+    .code-tabs-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .win-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .win-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #252827;
+    }
+
+    .win-dot.active {
+      background: #c6df0f;
+      box-shadow: 0 0 8px rgba(198, 223, 15, 0.65);
+    }
+
+    .file-tab {
+      align-self: flex-end;
+      background: #111413;
+      color: #b1b4ae;
+      font-size: 12.5px;
+      padding: 7px 14px;
+      border-radius: 6px 6px 0 0;
+      border: 1px solid #1b1f1d;
+      border-bottom: none;
+    }
+
+    .lang-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #666a65;
+    }
+
+    .code-body {
+      padding: 14px 20px 10px 16px;
+      font-size: clamp(12px, 1.02vw, 13.8px);
+      line-height: 1.52;
+      color: #cfd2cc;
+      flex: 1;
+    }
+
+    .code-line {
+      display: flex;
+      white-space: pre;
+    }
+
+    .ln {
+      width: 26px;
+      color: #434743;
+      text-align: right;
+      margin-right: 18px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .kw { color: #b7cb5b; }
+    .str { color: #92a750; }
+    .prop { color: #aec356; }
+    .fn { color: #e5e7e1; }
+    .punc { color: #919590; }
+
+    .live-token-preview {
+      padding: 0 20px 10px 60px;
+      font-size: 12px;
+      color: #b8cf52;
+      min-height: 24px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-cursor {
+      display: inline-block;
+      width: 6px;
+      height: 13px;
+      background: var(--lime);
+      vertical-align: -2px;
+      margin-left: 3px;
+      animation: cursorBlink 0.9s steps(2) infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .code-footer {
+      height: 42px;
+      border-top: 1px solid #141716;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 12.5px;
+      color: #828681;
+      background: #060807;
+    }
+
+    .stream-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .stream-status:hover {
+      color: #d6d9d2;
+    }
+
+    .stream-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c6df0f;
+      box-shadow: 0 0 8px rgba(198, 223, 15, 0.8);
+      animation: ledPulse 1.8s ease-in-out infinite;
+    }
+
+    .http-ok {
+      color: #7c807b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .http-ok .chk {
+      color: #b9cf4f;
+      margin-left: 4px;
+    }
+
+    /* --------------------------------------------------
+       4. ROW 3: THREE METRIC CARDS
+    -------------------------------------------------- */
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1.04fr 1.56fr 1.02fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .metric-card {
+      border-radius: 16px;
+      border: 1px solid #181c1a;
+      background: #040505;
+      min-height: 222px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-1 {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .m1-title {
+      font-size: 15px;
+      color: #b8bab5;
+      letter-spacing: -0.01em;
+    }
+
+    .bars-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin: 8px 0 4px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .bar-label {
+      width: 92px;
+      font-size: 12.5px;
+      color: #878a85;
+      flex-shrink: 0;
+    }
+
+    .bar-row.highlight .bar-label {
+      color: #dedfd9;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    @keyframes barWhip {
+      0% { transform: scaleX(0.08); opacity: 0.3; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+
+    .bar-fill {
+      height: 16px;
+      border-radius: 5px;
+      background: #232625;
+      transform-origin: left center;
+      animation: barWhip 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .bar-fill.lime {
+      width: 100%;
+      background: linear-gradient(90deg, #b8d50b 0%, #d1ee14 100%);
+      box-shadow: 0 0 18px rgba(196, 221, 14, 0.24);
+      animation-delay: 0.1s;
+    }
+
+    .bar-fill.shared {
+      width: 50%;
+      background: #252827;
+      animation-delay: 0.24s;
+    }
+
+    .bar-fill.prev {
+      width: 28%;
+      background: #252827;
+      animation-delay: 0.34s;
+    }
+
+    .metric-2 {
+      overflow: visible;
+      cursor: pointer;
+      z-index: 2;
+      transition: border-color 0.25s ease, z-index 0s;
+    }
+
+    .metric-2:hover {
+      border-color: rgba(181, 214, 61, 0.35);
+      z-index: 10;
+    }
+
+    /* Base dark plate clipped cleanly to the card's 16px rounded corners */
+    .metric-2-base-wrap {
+      position: absolute;
+      inset: 0;
+      border-radius: 15px;
+      overflow: hidden;
+      background: #020303;
+    }
+
+    /* Soft-cut subtle top-edge sheen (not a full harsh spotlight) */
+    .metric-2-base-wrap::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .blade-base-img {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 62% 52%;
+      pointer-events: none;
+      transition: opacity 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Pop-out transparent-top PNG layer: allows breaking out 120px ABOVE the card's head while keeping bottom/side corners rounded */
+    .blade-pop-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      clip-path: inset(-120px 0px 0px 0px round 0px 0px 15px 15px);
+    }
+
+    .blade-pop-img {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 62% 52%;
+      opacity: 0;
+      transform: translateY(0) scale(1);
+      transform-origin: center bottom;
+      transition:
+        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.24s ease,
+        filter 0.42s ease;
+    }
+
+    .metric-2:hover .blade-base-img {
+      opacity: 0.14;
+    }
+
+    .metric-2:hover .blade-pop-img {
+      opacity: 1;
+      transform: translateY(-28px) scale(1.06);
+      filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.85));
+    }
+
+    .m2-copy {
+      position: relative;
+      z-index: 6;
+      padding: 22px 24px;
+      pointer-events: none;
+    }
+
+    .m2-val {
+      font-size: clamp(32px, 3vw, 40px);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      color: #f2f0e8;
+      line-height: 1.05;
+    }
+
+    .m2-sub {
+      margin-top: 6px;
+      font-size: 15px;
+      color: #828580;
+    }
+
+    .metric-3 {
+      background:
+        radial-gradient(120px 14px at 36% 0px, rgba(196, 215, 75, 0.12), transparent 100%),
+        #040505;
+      display: flex;
+      align-items: center;
+      padding: 24px 26px;
+    }
+
+    .metric-3::before {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 40%;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(196, 221, 14, 0.28) 50%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .m3-col {
+      flex: 1;
+    }
+
+    .m3-col.right {
+      padding-left: 26px;
+      border-left: 1px solid #161a18;
+    }
+
+    .m3-val {
+      font-size: clamp(34px, 3.1vw, 42px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: #f2f0e8;
+      line-height: 1;
+    }
+
+    .m3-sub {
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.32;
+      color: #80847f;
+    }
+
+    /* --------------------------------------------------
+       5. TRUSTED BY SECTION
+    -------------------------------------------------- */
+    .trusted-section {
+      padding: 72px 0 36px;
+      text-align: center;
+    }
+
+    .trusted-heading {
+      font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+      font-size: clamp(38px, 3.6vw, 50px);
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      color: #f0ede4;
+      margin-bottom: 34px;
+    }
+
+    .logos-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .trusted-logo {
+      height: auto;
+      max-height: 112px;
+      object-fit: contain;
+      opacity: 0.94;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .trusted-logo:hover {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    .logo-nordvek   { width: clamp(170px, 19%, 255px); }
+    .logo-pixelmoss { width: clamp(170px, 19%, 255px); }
+    .logo-fjellton  { width: clamp(155px, 17.5%, 232px); }
+    .logo-kilobyrd  { width: clamp(175px, 19.5%, 260px); }
+    .logo-ostrako   { width: clamp(98px, 11.5%, 150px); max-height: 156px; }
+
+    /* --------------------------------------------------
+       6A. FULL-WIDTH CHARACTER PANEL (FROM rack-panel.html)
+    -------------------------------------------------- */
+    .rack-panel-section {
+      width: 100%;
+      max-width: 1600px;
+      margin: 12px auto 28px;
+      font-family: 'Barlow Condensed', sans-serif;
+      color: #EDE8D0;
+    }
+
+    .rack-panel-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      fill: #EDE8D0;
+    }
+
+    .rack-panel-svg .big {
+      font-weight: 900;
+      filter: drop-shadow(0 3px 10px #000);
+    }
+
+    .rack-panel-svg a.panel-cta-link {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .rack-panel-svg a.panel-cta-link:hover {
+      filter: brightness(1.09);
+    }
+
+    .rack-panel-mobile {
+      display: none;
+      padding: 20px 24px;
+    }
+
+    @media (max-width: 700px) {
+      .rack-panel-svg .t { display: none; }
+      .rack-panel-mobile { display: block; }
+      .rack-panel-mobile h2 { font-size: 64px; line-height: 0.9; margin: 0; font-weight: 900; }
+      .rack-panel-mobile p { font-size: 20px; margin: 12px 0 16px; }
+      .rack-panel-mobile a {
+        display: inline-block;
+        background: #B5D63D;
+        color: #000;
+        padding: 12px 22px;
+        font-size: 20px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+    }
+
+    /* --------------------------------------------------
+       6B. 3-COLUMN INFRASTRUCTURE ROW (GPUS + REGIONS + SOLD OUT)
+    -------------------------------------------------- */
+    .infra-row-3 {
+      display: grid;
+      grid-template-columns: 1.95fr 1.15fr 0.95fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-top: 8px;
+    }
+
+    .gpus-card {
+      border-radius: 16px;
+      border: 1px solid #161a18;
+      background: #030404;
+      padding: 26px 28px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .panel-kicker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .kicker-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: #e0e3dd;
+    }
+
+    .lime-sq {
+      width: 11px;
+      height: 11px;
+      background: #c4dd0e;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .kicker-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #70746f;
+      text-transform: uppercase;
+    }
+
+    .table-cols {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1.1fr;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: #737772;
+      padding: 0 4px 12px 14px;
+      border-bottom: 1px solid #121514;
+    }
+
+    .table-cols span:nth-child(2),
+    .table-cols span:nth-child(3) {
+      text-align: right;
+    }
+
+    .gpu-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1.1fr;
+      align-items: center;
+      height: 54px;
+      padding: 0 4px 0 14px;
+      border-bottom: 1px solid #101312;
+      font-size: 17px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .gpu-row:last-child {
+      border-bottom: none;
+    }
+
+    .gpu-row:hover,
+    .region-row:hover {
+      background: rgba(196, 221, 14, 0.045);
+    }
+
+    .gpu-name,
+    .region-name {
+      position: relative;
+      color: #e7e9e3;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .row-dot {
+      position: absolute;
+      left: -13px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #c5de0e;
+      box-shadow: 0 0 8px rgba(197, 222, 14, 0.7);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .gpu-row.selected .row-dot,
+    .region-row.selected .row-dot {
+      opacity: 1;
+    }
+
+    .gpu-mem {
+      text-align: right;
+      color: #787c77;
+      font-size: 16px;
+    }
+
+    .gpu-price {
+      text-align: right;
+      color: #eff1eb;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Regions Card */
+    .regions-card {
+      border-radius: 16px;
+      border: 1px solid #161a18;
+      background: #030404;
+      padding: 26px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .regions-card .panel-kicker-row {
+      margin-bottom: 22px;
+    }
+
+    .regions-card .kicker-left {
+      font-size: 14.5px;
+      gap: 9px;
+    }
+
+    .regions-card .kicker-right {
+      font-size: 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .region-cols {
+      display: grid;
+      grid-template-columns: 1fr 0.72fr 1.15fr;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.07em;
+      color: #727671;
+      padding: 0 2px 12px 12px;
+      border-bottom: 1px solid #121514;
+    }
+
+    .region-cols span:nth-child(3) {
+      text-align: right;
+    }
+
+    .region-row {
+      display: grid;
+      grid-template-columns: 1fr 0.72fr 1.15fr;
+      align-items: center;
+      height: 62px;
+      padding: 0 2px 0 12px;
+      border-bottom: 1px solid #101312;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .region-row:last-child {
+      border-bottom: none;
+    }
+
+    .region-ping {
+      color: #888c87;
+      font-size: 14.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-cell {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .status-pill .s-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-pill.open {
+      background: rgba(182, 209, 18, 0.09);
+      border: 1px solid #3f4a12;
+      color: #cde06d;
+    }
+    .status-pill.open .s-dot {
+      background: #c5de0e;
+      box-shadow: 0 0 6px rgba(197, 222, 14, 0.8);
+    }
+
+    .status-pill.few {
+      background: rgba(185, 190, 32, 0.07);
+      border: 1px solid #3a3d15;
+      color: #c2c86d;
+    }
+    .status-pill.few .s-dot { background: #c7ce24; }
+
+    .status-pill.sold {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid #202422;
+      color: #616560;
+    }
+    .status-pill.sold .s-dot { background: #555954; }
+
+    /* Sold Out? Call Us Card */
+    .soldout-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--lime-card);
+      cursor: pointer;
+      text-decoration: none;
+      color: #0d1002;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    }
+
+    .soldout-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(199, 214, 4, 0.2);
+    }
+
+    .soldout-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .soldout-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      min-height: 300px;
+      padding: 28px 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .soldout-title {
+      font-family: 'Bebas Neue', 'Oswald', sans-serif;
+      font-size: clamp(56px, 5.1vw, 74px);
+      line-height: 0.92;
+      letter-spacing: 0.01em;
+      color: #0d1002;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: scaleX(0.85);
+      transform-origin: left top;
+    }
+
+    .soldout-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .soldout-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid #1b2003;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease;
+    }
+
+    .soldout-card:hover .soldout-icon-box {
+      transform: translateX(3px);
+    }
+
+    .soldout-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #121602;
+      text-transform: uppercase;
+    }
+
+    /* --------------------------------------------------
+       7. ISSUE 01 / THE EDGE + 100% PURE-CODE 'JOIN THE RACK.' DIV
+    -------------------------------------------------- */
+    .edge-wrap {
+      width: 100%;
+      margin-top: 64px;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .edge-section {
+      position: relative;
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      aspect-ratio: 652 / 585;
+    }
+
+    .edge-section::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, #000000 0%, transparent 4%, transparent 96%, #000000 100%),
+        linear-gradient(180deg, transparent 88%, #000000 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .edge-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Pure-Code HUD Corner Brackets */
+    .hud-corner {
+      position: absolute;
+      top: 18px;
+      width: 34px;
+      height: 34px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .hud-corner.tl { left: 20px; }
+    .hud-corner.tr { right: 20px; transform: scaleX(-1); }
+
+    /* Pure-Code Issue Header */
+    .edge-issue-header {
+      position: absolute;
+      left: 7.8%;
+      top: 5.5%;
+      z-index: 4;
+      width: 240px;
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+      padding-top: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(12px, 1.05vw, 15px);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: #e9ebe4;
+      text-transform: uppercase;
+    }
+
+    /* 100% Pure-Code Callout Overlay ('WHAT WILL YOU RUN NEXT?' + 'JOIN THE RACK.' Div + Button) */
+    .edge-cta-overlay {
+      position: absolute;
+      left: 3.8%;
+      right: 3.8%;
+      bottom: 3.2%;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .edge-question-heading {
+      margin-left: 7.2%;
+      font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+      font-size: clamp(52px, 7.6vw, 112px);
+      font-weight: 800;
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      color: #efece0;
+      text-transform: uppercase;
+      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.78);
+    }
+
+    .edge-question-heading .q-mark {
+      color: #b8d80e;
+    }
+
+    .join-rack-row {
+      position: relative;
+      width: 100%;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 2.2vw, 32px);
+      flex-wrap: wrap;
+    }
+
+    /* Diagonal decorative laser hairlines behind the coded JOIN THE RACK div */
+    .join-rack-banner-wrap {
+      position: relative;
+      flex: 0 1 69%;
+      min-width: min(100%, 520px);
+    }
+
+    .join-rack-banner-wrap::before {
+      content: "";
+      position: absolute;
+      left: 1.5%;
+      top: -16px;
+      width: 110px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #d9f619, transparent);
+      transform: rotate(-44deg);
+      transform-origin: left center;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .join-rack-banner-wrap::after {
+      content: "";
+      position: absolute;
+      left: 34%;
+      top: 48%;
+      width: 44%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 210, 0.92) 48%, rgba(217, 246, 25, 0.6) 75%, transparent 100%);
+      box-shadow: 0 0 16px rgba(228, 255, 56, 0.85);
+      transform: rotate(-23deg);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* THE PURE-CODE 'JOIN THE RACK.' DIV (No Image!) */
+    .join-rack-div {
+      position: relative;
+      width: 100%;
+      padding: clamp(10px, 1.1vw, 16px) clamp(24px, 2.8vw, 40px) clamp(10px, 1.1vw, 16px) clamp(58px, 7.2vw, 104px);
+      background:
+        radial-gradient(340px 90px at 56% 42%, rgba(235, 255, 68, 0.45), transparent 72%),
+        linear-gradient(95deg, #9eb808 0%, #bdd80d 38%, #c7e210 74%, #a8c308 100%);
+      clip-path: polygon(8.8% 0%, 100% 0%, 100% 87%, 98.4% 100%, 0% 100%, 0% 88%);
+      box-shadow: 0 14px 40px rgba(182, 214, 12, 0.16);
+      overflow: hidden;
+    }
+
+    .join-rack-text {
+      position: relative;
+      z-index: 2;
+      display: block;
+      font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+      font-size: clamp(48px, 7.2vw, 106px);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: 0.005em;
+      color: #060801;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Chamfered Perimeter Laser Sweep on Outline CTAs */
+    .edge-deploy-btn {
+      position: relative;
+      width: clamp(174px, 15.2vw, 214px);
+      height: clamp(54px, 4.6vw, 66px);
+      background: transparent;
+      border: none;
+      color: #eceee8;
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(14.5px, 1.15vw, 16.5px);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.18s ease;
+    }
+
+    .edge-deploy-btn span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .edge-deploy-btn svg.border-svg,
+    .signup-btn svg.border-svg,
+    .email-wrap svg.border-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .laser-stroke {
+      stroke-dasharray: 90 420;
+      stroke-dashoffset: 510;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    @keyframes perimeterLaser {
+      0% { stroke-dashoffset: 510; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .edge-deploy-btn:hover,
+    .signup-btn:hover {
+      color: var(--lime-bright);
+    }
+
+    .edge-deploy-btn:hover .laser-stroke,
+    .signup-btn:hover .laser-stroke {
+      opacity: 1;
+      animation: perimeterLaser 0.9s linear infinite;
+    }
+
+    /* --------------------------------------------------
+       8. FULL-WIDTH DESKTOP FOOTER & NEWSLETTER (RACK.)
+    -------------------------------------------------- */
+    .footer-wrap {
+      position: relative;
+      width: 100%;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .footer {
+      position: relative;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 84px clamp(40px, 9vw, 148px) 68px;
+    }
+
+    .footer-bg {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.9;
+    }
+
+    .footer-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .stay-kicker {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      color: #9da689;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .newsletter-form {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .email-wrap {
+      position: relative;
+      width: min(460px, 100%);
+      height: 60px;
+    }
+
+    .email-input {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0 22px;
+      color: #eceee8;
+      font-family: 'Inter', sans-serif;
+      font-size: 17px;
+    }
+
+    .email-input::placeholder {
+      color: #676b66;
+    }
+
+    .email-wrap:focus-within .base-stroke {
+      stroke: #8ca32b;
+    }
+
+    .signup-btn {
+      position: relative;
+      width: 224px;
+      height: 60px;
+      background: transparent;
+      border: none;
+      color: #c5d869;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.16s ease;
+    }
+
+    .signup-btn span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer-nav {
+      margin-top: 56px;
+      display: flex;
+      align-items: center;
+      gap: clamp(28px, 4vw, 54px);
+      font-size: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-nav a {
+      color: #c8cac4;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .footer-nav a:hover {
+      color: var(--lime);
+    }
+
+    .footer-brand-block {
+      margin-top: 78px;
+      padding-left: clamp(0px, 6vw, 96px);
+    }
+
+    .footer-rack-svg {
+      height: 32px;
+      width: auto;
+      display: block;
+      cursor: pointer;
+    }
+
+    .footer-legal {
+      margin-top: 14px;
+      font-size: 14.5px;
+      color: #565a55;
+      letter-spacing: -0.005em;
+    }
+
+    /* Interactive Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0b0e0c;
+      border: 1px solid #576618;
+      color: #eef0e8;
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast strong {
+      color: var(--lime);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .row-2,
+      .row-3,
+      .infra-row-3 {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        width: calc(100% - 40px);
+      }
+      .edge-section {
+        aspect-ratio: auto;
+        min-height: 760px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        gap: 18px;
+        font-size: 12px;
+      }
+      .hero-specs-caption {
+        display: none;
+      }
+      .join-rack-text {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. FULL-WIDTH TOPBAR WITH LETTER-INTEGRATED RACK. LOGO ('A' = EMBLEM) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="nav-brand rack-ignite" id="navLogo" aria-label="RACK Home — Click to replay ignition">
+        <svg class="rack-logo-svg" viewBox="0 0 572 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="navLimeGrad" x1="134" y1="120" x2="284" y2="16" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#9CB806"/>
+              <stop offset="52%" stop-color="#C4DD0E"/>
+              <stop offset="100%" stop-color="#E4FF24"/>
+            </linearGradient>
+          </defs>
+          <!-- R -->
+          <path class="glyph-letter" d="M16 20H88L106 36V64L88 78L112 118H83L62 81H42V118H16V20ZM42 41V61H75L81 55V46L75 41H42Z" fill="#F4F5F7"/>
+          <!-- A (ROG Blade-Eye x Riot Gauntlet Emblem) -->
+          <g transform="translate(120, 4)">
+            <g class="emblem-gauntlet">
+              <path d="M6 70L29 88L19 114L4 93L6 70Z" fill="url(#navLimeGrad)"/>
+              <path d="M26 114L43 74L64 64L46 114H26Z" fill="url(#navLimeGrad)"/>
+            </g>
+            <g class="emblem-blade">
+              <path d="M47 64L69 12H91L105 46C121 39 138 33 156 29C141 42 121 53 96 63L81 29L68 55L47 64Z" fill="url(#navLimeGrad)"/>
+              <path d="M54 88C84 74 118 57 155 43C143 58 127 69 112 77L129 114H104L94 89C81 94 67 97 51 97L54 88Z" fill="url(#navLimeGrad)"/>
+            </g>
+          </g>
+          <!-- C -->
+          <path class="glyph-letter" d="M310 20H392L385 42H323L318 47V91L323 96H394V118H310L292 100V38L310 20Z" fill="#F4F5F7"/>
+          <!-- K -->
+          <path class="glyph-letter" d="M412 20H438V61L484 20H516L465 66L518 118H485L447 80L438 88V118H412V20Z" fill="#F4F5F7"/>
+          <!-- . -->
+          <rect class="emblem-blade" x="532" y="102" width="16" height="16" fill="#C4DD0E"/>
+        </svg>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#code">Models</a>
+        <a href="#gpus">Pricing</a>
+        <a href="#regions">Regions</a>
+      </nav>
+
+      <a href="#deploy" class="nav-console" data-action="console">Console <span>→</span></a>
+    </div>
+  </header>
+
+  <!-- 2. 16:9 HERO STAGE (CENTERED WHAT'S NEXT. + THREE.JS SPINNABLE GPU + HOVER WINGS + NEON LIGHT PHYSICS) -->
+  <section class="hero-wrap">
+    <div class="hero">
+      <img class="hero-img" src="assets/hero-bg.webp" alt="RACK datacenter stage" />
+
+      <!-- Centered Pure HTML/CSS Headline (sits at z-index: 2 behind the 3D GPU + Wings) -->
+      <div class="hero-type-layer">
+        <div class="hero-kicker">BUILT FOR</div>
+        <h1 class="hero-headline">WHAT’S NEXT.</h1>
+      </div>
+
+      <!-- Three.js WebGL Stage: Spinnable 3D GPU + Floor Mirror + Hover-Only Side Wings + GLSL Neon Light Arcs -->
+      <div class="hero-3d-stage" id="hero3dCanvasWrap" aria-label="Interactive 3D RACK GPU and obsidian wings"></div>
+
+      <div class="gpu-spin-hint" id="gpuSpinHint">Drag GPU to spin · Hover wings</div>
+
+      <div class="hero-controls-layer">
+        <button type="button" class="cta-lime hero-cta" data-action="deploy">
+          <span>Deploy node</span><span class="arrow">→</span>
+        </button>
+        <div class="hero-specs-caption">Bare metal · Sub-40ms tokens · $0.18 / 1M</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN DESKTOP CONTENT CONTAINER -->
+  <main class="container">
+    <!-- 3. ROW 2: SHIP AI + LIVE PYTHON IDE -->
+    <section class="row-2">
+      <div class="ship-card">
+        <div>
+          <h2 class="ship-title">SHIP AI WITHOUT<br />WAITING ON GPUS.</h2>
+          <p class="ship-sub">Bare metal for your code and<br />your game’s AI characters.</p>
+        </div>
+        <div class="ship-cta-wrap">
+          <button type="button" class="cta-lime" data-action="deploy">
+            <span>Deploy node</span><span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="code-card" id="code">
+        <div class="code-header">
+          <div class="code-tabs-left">
+            <div class="win-dots">
+              <span class="win-dot"></span>
+              <span class="win-dot"></span>
+              <span class="win-dot active"></span>
+            </div>
+            <span class="file-tab">deploy.py</span>
+          </div>
+          <span class="lang-badge">
+            <svg width="13" height="13" viewBox="0 0 12 12" fill="none">
+              <circle cx="6" cy="6" r="4.5" stroke="#666A65" stroke-width="1.3"/>
+              <circle cx="6" cy="6" r="1.5" fill="#666A65"/>
+            </svg>
+            Python
+          </span>
+        </div>
+
+        <div class="code-body">
+          <div class="code-line"><span class="ln">1</span><span><span class="kw">from</span> rack <span class="kw">import</span> Client</span></div>
+          <div class="code-line"><span class="ln">2</span><span></span></div>
+          <div class="code-line"><span class="ln">3</span><span>client <span class="punc">=</span> <span class="fn">Client</span><span class="punc">()</span></span></div>
+          <div class="code-line"><span class="ln">4</span><span></span></div>
+          <div class="code-line"><span class="ln">5</span><span>response <span class="punc">=</span> client<span class="punc">.</span><span class="fn">run</span><span class="punc">(</span></span></div>
+          <div class="code-line"><span class="ln">6</span><span>    model<span class="punc">=</span><span class="str">"llama-3.1-70b"</span><span class="punc">,</span></span></div>
+          <div class="code-line"><span class="ln">7</span><span>    prompt<span class="punc">=</span><span class="str">"Deploy NPC AI for level 12"</span><span class="punc">,</span></span></div>
+          <div class="code-line"><span class="ln">8</span><span>    stream<span class="punc">=</span><span class="kw">True</span><span class="punc">,</span></span></div>
+          <div class="code-line"><span class="ln">9</span><span><span class="punc">)</span></span></div>
+          <div class="code-line"><span class="ln">10</span><span></span></div>
+          <div class="code-line"><span class="ln">11</span><span><span class="kw">for</span> chunk <span class="kw">in</span> response<span class="punc">:</span></span></div>
+          <div class="code-line"><span class="ln">12</span><span>    <span class="fn">print</span><span class="punc">(</span>chunk<span class="punc">.</span><span class="prop">text</span><span class="punc">,</span> end<span class="punc">=</span><span class="str">""</span><span class="punc">)</span></span></div>
+        </div>
+
+        <div class="live-token-preview" aria-live="polite">
+          <span id="liveTokenOut">&gt; [NPC_WARDEN]: "Perimeter breached at Sector 12 — flanking squad deployed."</span><span class="live-cursor"></span>
+        </div>
+
+        <div class="code-footer">
+          <span class="stream-status" id="streamTrigger" title="Click to stream a fresh bare-metal token burst">
+            <span class="stream-dot"></span>
+            <span id="streamText">Response streaming...</span>
+          </span>
+          <span class="http-ok"><span id="latencyText">200 OK · 32ms</span> <span class="chk">✓</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ROW 3: THREE METRIC CARDS -->
+    <section class="row-3">
+      <div class="metric-card metric-1">
+        <div class="m1-title">Tokens per second (sample data)</div>
+        <div class="bars-stack">
+          <div class="bar-row highlight">
+            <span class="bar-label">RACK H100</span>
+            <div class="bar-track"><div class="bar-fill lime"></div></div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Shared cloud</span>
+            <div class="bar-track"><div class="bar-fill shared"></div></div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Previous gen</span>
+            <div class="bar-track"><div class="bar-fill prev"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card metric-2" id="bladeCard">
+        <div class="metric-2-base-wrap">
+          <img class="blade-base-img" src="assets/blade-8x-base.jpg" alt="RACK 8x H100 bare-metal blade" />
+        </div>
+        <div class="blade-pop-wrap" aria-hidden="true">
+          <img class="blade-pop-img" src="assets/blade-8x-pop.png" alt="" />
+        </div>
+        <div class="m2-copy">
+          <div class="m2-val">8x H100</div>
+          <div class="m2-sub">Per blade</div>
+        </div>
+      </div>
+
+      <div class="metric-card metric-3">
+        <div class="m3-col">
+          <div class="m3-val">&lt;40ms</div>
+          <div class="m3-sub">Token latency</div>
+        </div>
+        <div class="m3-col right">
+          <div class="m3-val">$0.18</div>
+          <div class="m3-sub">Per 1M<br />tokens</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TRUSTED BY SECTION -->
+    <section class="trusted-section">
+      <h2 class="trusted-heading">Trusted by teams who build</h2>
+      <div class="logos-bar">
+        <img class="trusted-logo logo-nordvek" src="assets/logo-nordvek-hd.png" alt="Nordvek" />
+        <img class="trusted-logo logo-pixelmoss" src="assets/logo-pixelmoss-hd.png" alt="Pixelmoss" />
+        <img class="trusted-logo logo-fjellton" src="assets/logo-fjellton-hd.png" alt="Fjellton" />
+        <img class="trusted-logo logo-kilobyrd" src="assets/logo-kilobyrd-hd.png" alt="Kilobyrd" />
+        <img class="trusted-logo logo-ostrako" src="assets/logo-ostrako-hd.png" alt="Ostrako" />
+      </div>
+    </section>
+  </main>
+
+  <!-- 6A. YOUR GAME'S AI. NO LAG. FULL-WIDTH CHARACTER PANEL (FROM rack-panel.html) -->
+  <section class="rack-panel-section" aria-label="Your game's AI. No lag.">
+    <svg class="rack-panel-svg" viewBox="0 80 1600 640" role="img" aria-label="Your game’s AI. No lag. Three game characters.">
+      <defs>
+        <linearGradient id="g">
+          <stop stop-color="#47580F"/>
+          <stop offset=".5" stop-color="#232C0A"/>
+          <stop offset="1" stop-color="#0A0B07"/>
+        </linearGradient>
+        <clipPath id="band"><path d="M0 320L1600 180V590L0 700Z"/></clipPath>
+        <clipPath id="pop"><path d="M0 320V0H1600V590L0 700Z"/></clipPath>
+      </defs>
+      <path d="M0 320L1600 180V590L0 700Z" fill="url(#g)"/>
+      <g clip-path="url(#band)">
+        <g transform="rotate(-14 800 400)" fill="#B5D63D" opacity=".09" font-size="120" font-weight="900">
+          <text x="-60" y="150">NO LAG RACK NO LAG RACK NO LAG RACK</text>
+          <text x="-240" y="255">NO LAG RACK NO LAG RACK NO LAG RACK</text>
+          <text x="-60" y="360">NO LAG RACK NO LAG RACK NO LAG RACK</text>
+          <text x="-240" y="465">NO LAG RACK NO LAG RACK NO LAG RACK</text>
+          <text x="-60" y="570">NO LAG RACK NO LAG RACK NO LAG RACK</text>
+          <text x="-240" y="675">NO LAG RACK NO LAG RACK NO LAG RACK</text>
+          <text x="-60" y="780">NO LAG RACK NO LAG RACK NO LAG RACK</text>
+        </g>
+      </g>
+      <image href="assets/rack-characters.png" x="60" y="100" width="720" height="604" clip-path="url(#pop)"/>
+      <g class="t" transform="rotate(-5 700 500)">
+        <text class="big" x="390" y="465" font-size="82">YOUR GAME’S AI.</text>
+        <text class="big" x="385" y="600" font-size="170" fill="#B5D63D">NO LAG.</text>
+      </g>
+      <g class="t" font-weight="600" font-size="32">
+        <text class="big" x="1030" y="310" font-size="54">BARE METAL GPUS</text>
+        <text x="1030" y="355">For your code and your game’s AI characters.</text>
+        <text x="1030" y="395">No queue. Deploy in under 60 seconds.</text>
+        <a href="#deploy" class="panel-cta-link" data-action="deploy">
+          <rect x="1030" y="425" width="230" height="64" rx="5" fill="#B5D63D"/>
+          <text x="1145" y="468" text-anchor="middle" fill="#000">DEPLOY NODE →</text>
+        </a>
+      </g>
+    </svg>
+    <div class="rack-panel-mobile">
+      <h2>YOUR GAME’S AI.<br />NO LAG.</h2>
+      <p>Bare metal GPUs for your code and your game’s AI characters. Deploy in under 60 seconds.</p>
+      <a href="#deploy" data-action="deploy">Deploy node →</a>
+    </div>
+  </section>
+
+  <!-- 6B. 3-COLUMN INFRASTRUCTURE ROW (GPUS + REGIONS + SOLD OUT, MATCHING 4TH IMAGE) -->
+  <section class="container">
+    <div class="infra-row-3">
+      <div class="gpus-card" id="gpus">
+        <div class="panel-kicker-row">
+          <span class="kicker-left"><span class="lime-sq"></span>GPUS</span>
+          <span class="kicker-right">PER HOUR — BARE METAL</span>
+        </div>
+        <div>
+          <div class="table-cols">
+            <span>GPU</span>
+            <span>MEMORY</span>
+            <span>PRICE / HOUR</span>
+          </div>
+          <div class="gpu-row selected" data-gpu="H100" data-price="$2.40/hr">
+            <span class="gpu-name"><span class="row-dot"></span>H100</span>
+            <span class="gpu-mem">80GB</span>
+            <span class="gpu-price">$2.40</span>
+          </div>
+          <div class="gpu-row" data-gpu="H200" data-price="$3.10/hr">
+            <span class="gpu-name"><span class="row-dot"></span>H200</span>
+            <span class="gpu-mem">141GB</span>
+            <span class="gpu-price">$3.10</span>
+          </div>
+          <div class="gpu-row" data-gpu="B200" data-price="$3.85/hr">
+            <span class="gpu-name"><span class="row-dot"></span>B200</span>
+            <span class="gpu-mem">180GB</span>
+            <span class="gpu-price">$3.85</span>
+          </div>
+          <div class="gpu-row" data-gpu="L40S" data-price="$0.95/hr">
+            <span class="gpu-name"><span class="row-dot"></span>L40S</span>
+            <span class="gpu-mem">48GB</span>
+            <span class="gpu-price">$0.95</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="regions-card" id="regions">
+        <div class="panel-kicker-row">
+          <span class="kicker-left"><span class="lime-sq"></span>REGIONS</span>
+          <span class="kicker-right">LOWEST PING TO YOU</span>
+        </div>
+        <div>
+          <div class="region-cols">
+            <span>REGION</span>
+            <span>PING</span>
+            <span>STATUS</span>
+          </div>
+          <div class="region-row selected" data-region="Oslo">
+            <span class="region-name"><span class="row-dot"></span>Oslo</span>
+            <span class="region-ping" id="osloPing">12ms</span>
+            <span class="status-cell"><span class="status-pill open"><span class="s-dot"></span>Open</span></span>
+          </div>
+          <div class="region-row" data-region="Berlin">
+            <span class="region-name"><span class="row-dot"></span>Berlin</span>
+            <span class="region-ping" id="berlinPing">18ms</span>
+            <span class="status-cell"><span class="status-pill few"><span class="s-dot"></span>Few left</span></span>
+          </div>
+          <div class="region-row" data-region="Tokyo">
+            <span class="region-name"><span class="row-dot"></span>Tokyo</span>
+            <span class="region-ping">41ms</span>
+            <span class="status-cell"><span class="status-pill sold"><span class="s-dot"></span>Sold out</span></span>
+          </div>
+        </div>
+      </div>
+
+      <a href="#contact" class="soldout-card" data-action="engineer">
+        <img src="assets/soldout-bg-hd.png" alt="" />
+        <div class="soldout-content">
+          <div class="soldout-title">SOLD OUT?<br />CALL US</div>
+          <div class="soldout-bottom">
+            <span class="soldout-icon-box">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3 8H13M9 4L13 8L9 12" stroke="#0D1002" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <div class="soldout-link">
+              <span>TALK TO AN ENGINEER</span>
+              <span>→</span>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 7. ISSUE 01 / THE EDGE + 100% CODED 'WHAT WILL YOU RUN NEXT? JOIN THE RACK.' SECTION -->
+  <section class="edge-wrap" id="deploy">
+    <div class="edge-section">
+      <!-- Clean rooftop photo ONLY (zero baked-in text or banner) -->
+      <img class="edge-photo" src="assets/edge-photo-only.png" alt="Issue 01 / The Edge" />
+
+      <!-- Coded HUD Double-Corner Brackets -->
+      <svg class="hud-corner tl" viewBox="0 0 34 34" fill="none">
+        <path d="M1 33V1H33" stroke="#5A5E58" stroke-width="1.2"/>
+        <path d="M8 27V8H27" stroke="#5A5E58" stroke-width="1.2"/>
+      </svg>
+      <svg class="hud-corner tr" viewBox="0 0 34 34" fill="none">
+        <path d="M1 33V1H33" stroke="#5A5E58" stroke-width="1.2"/>
+        <path d="M8 27V8H27" stroke="#5A5E58" stroke-width="1.2"/>
+      </svg>
+
+      <!-- Coded Issue Header -->
+      <div class="edge-issue-header">ISSUE 01 / THE EDGE</div>
+
+      <!-- 100% Coded Headline + Coded 'JOIN THE RACK.' Div + Coded Chamfered CTA -->
+      <div class="edge-cta-overlay">
+        <h2 class="edge-question-heading">
+          WHAT WILL<br />
+          YOU RUN<br />
+          NEXT<span class="q-mark">?</span>
+        </h2>
+
+        <div class="join-rack-row">
+          <div class="join-rack-banner-wrap">
+            <div class="join-rack-div">
+              <span class="join-rack-text">JOIN THE RACK.</span>
+            </div>
+          </div>
+
+          <button type="button" class="edge-deploy-btn" data-action="deploy">
+            <svg class="border-svg" viewBox="0 0 192 60" preserveAspectRatio="none" fill="none">
+              <path class="base-stroke" d="M9 1H183L191 9V51L183 59H9L1 51V9L9 1Z" fill="#040505" fill-opacity="0.82" stroke="#747972" stroke-width="1.5"/>
+              <path class="laser-stroke" d="M9 1H183L191 9V51L183 59H9L1 51V9L9 1Z" stroke="#D9F619" stroke-width="2"/>
+            </svg>
+            <span>Deploy node</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FULL-WIDTH DESKTOP FOOTER WITH LETTER-INTEGRATED RACK. WORDMARK -->
+  <footer class="footer-wrap" id="contact">
+    <div class="footer">
+      <img class="footer-bg" src="assets/footer-bg.png" alt="" />
+      <div class="footer-inner">
+        <div class="stay-kicker">STAY IN THE LOOP</div>
+
+        <form class="newsletter-form" id="newsletterForm">
+          <div class="email-wrap">
+            <svg class="border-svg" viewBox="0 0 460 60" preserveAspectRatio="none" fill="none">
+              <path class="base-stroke" d="M11 1H457C458.1 1 459 1.9 459 3V57C459 58.1 458.1 59 457 59H3C1.9 59 1 58.1 1 57V11L11 1Z" fill="#030404" stroke="#252A27" stroke-width="1.5"/>
+            </svg>
+            <input type="email" class="email-input" id="emailInput" placeholder="Email address" required />
+          </div>
+
+          <button type="submit" class="signup-btn">
+            <svg class="border-svg" viewBox="0 0 224 60" preserveAspectRatio="none" fill="none">
+              <path class="base-stroke" d="M11 1H213L223 11V49L213 59H1V11L11 1Z" fill="#070904" stroke="#5A681E" stroke-width="1.5"/>
+              <path class="laser-stroke" d="M11 1H213L223 11V49L213 59H1V11L11 1Z" stroke="#D9F619" stroke-width="2"/>
+            </svg>
+            <span>Sign up</span>
+          </button>
+        </form>
+
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="#about">About</a>
+          <a href="#news">News</a>
+          <a href="#help">Help</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#terms">Terms</a>
+        </nav>
+
+        <div class="footer-brand-block">
+          <svg class="footer-rack-svg rack-ignite" id="footerLogo" viewBox="0 0 572 136" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="RACK.">
+            <defs>
+              <linearGradient id="footLimeGrad" x1="134" y1="120" x2="284" y2="16" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9CB806"/>
+                <stop offset="52%" stop-color="#C4DD0E"/>
+                <stop offset="100%" stop-color="#E4FF24"/>
+              </linearGradient>
+            </defs>
+            <!-- R -->
+            <path class="glyph-letter" d="M16 20H88L106 36V64L88 78L112 118H83L62 81H42V118H16V20ZM42 41V61H75L81 55V46L75 41H42Z" fill="#F4F5F7"/>
+            <!-- A (ROG Blade-Eye x Riot Gauntlet Emblem) -->
+            <g transform="translate(120, 4)">
+              <g class="emblem-gauntlet">
+                <path d="M6 70L29 88L19 114L4 93L6 70Z" fill="url(#footLimeGrad)"/>
+                <path d="M26 114L43 74L64 64L46 114H26Z" fill="url(#footLimeGrad)"/>
+              </g>
+              <g class="emblem-blade">
+                <path d="M47 64L69 12H91L105 46C121 39 138 33 156 29C141 42 121 53 96 63L81 29L68 55L47 64Z" fill="url(#footLimeGrad)"/>
+                <path d="M54 88C84 74 118 57 155 43C143 58 127 69 112 77L129 114H104L94 89C81 94 67 97 51 97L54 88Z" fill="url(#footLimeGrad)"/>
+              </g>
+            </g>
+            <!-- C -->
+            <path class="glyph-letter" d="M310 20H392L385 42H323L318 47V91L323 96H394V118H310L292 100V38L310 20Z" fill="#F4F5F7"/>
+            <!-- K -->
+            <path class="glyph-letter" d="M412 20H438V61L484 20H516L465 66L518 118H485L447 80L438 88V118H412V20Z" fill="#F4F5F7"/>
+            <!-- . -->
+            <rect class="emblem-blade" x="532" y="102" width="16" height="16" fill="#C4DD0E"/>
+          </svg>
+          <p class="footer-legal">Concept project. All data is fictional.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(html) {
+        toast.innerHTML = html;
+        toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('visible'), 2800);
+      }
+
+      // Replay Predator-Slash Logo Ignition on click
+      function bindLogoReplay(el) {
+        el.addEventListener('click', (e) => {
+          if (el.id === 'navLogo') e.preventDefault();
+          el.classList.remove('rack-ignite');
+          void el.offsetWidth;
+          el.classList.add('rack-ignite');
+        });
+      }
+      bindLogoReplay(document.getElementById('navLogo'));
+      bindLogoReplay(document.getElementById('footerLogo'));
+
+      // Interactive GPU row selection
+      const gpuRows = document.querySelectorAll('.gpu-row');
+      let selectedGpu = 'H100 ($2.40/hr)';
+      gpuRows.forEach((row) => {
+        row.addEventListener('click', () => {
+          gpuRows.forEach((r) => r.classList.remove('selected'));
+          row.classList.add('selected');
+          selectedGpu = `${row.dataset.gpu} (${row.dataset.price})`;
+          showToast(`Selected RACK blade: <strong>${selectedGpu}</strong>`);
+        });
+      });
+
+      // Interactive Region row selection
+      const regionRows = document.querySelectorAll('.region-row');
+      let selectedRegion = 'Oslo';
+      regionRows.forEach((row) => {
+        row.addEventListener('click', () => {
+          regionRows.forEach((r) => r.classList.remove('selected'));
+          row.classList.add('selected');
+          selectedRegion = row.dataset.region;
+          showToast(`Target edge region: <strong>${selectedRegion}</strong>`);
+        });
+      });
+
+      // Live Ping Telemetry Micro-Jitter
+      const osloPing = document.getElementById('osloPing');
+      const berlinPing = document.getElementById('berlinPing');
+      setInterval(() => {
+        const oVal = 11 + Math.floor(Math.random() * 3);
+        const bVal = 17 + Math.floor(Math.random() * 3);
+        osloPing.textContent = `${oVal}ms`;
+        berlinPing.textContent = `${bVal}ms`;
+      }, 2600);
+
+      // Live Token-Stream Typing in deploy.py
+      const npcLines = [
+        '> [NPC_WARDEN]: "Perimeter breached at Sector 12 — flanking squad deployed."',
+        '> [BOSS_DRAKE]: "Adaptive aggro locked onto Player_01 (28ms bare-metal inference)."',
+        '> [SQUAD_AI]: "Dynamic cover path recalculated — zero frame drops."'
+      ];
+      let lineIdx = 0;
+      const liveTokenOut = document.getElementById('liveTokenOut');
+      const streamTrigger = document.getElementById('streamTrigger');
+      const streamText = document.getElementById('streamText');
+      const latencyText = document.getElementById('latencyText');
+      let typingTimer = null;
+
+      function streamNextLine() {
+        clearInterval(typingTimer);
+        lineIdx = (lineIdx + 1) % npcLines.length;
+        const target = npcLines[lineIdx];
+        liveTokenOut.textContent = '';
+        streamText.textContent = 'Streaming tokens...';
+        let i = 0;
+        const ms = 27 + Math.floor(Math.random() * 6);
+        typingTimer = setInterval(() => {
+          i += 2;
+          liveTokenOut.textContent = target.slice(0, i);
+          if (i >= target.length) {
+            clearInterval(typingTimer);
+            streamText.textContent = 'Response streaming...';
+            latencyText.textContent = `200 OK · ${ms}ms`;
+          }
+        }, 22);
+      }
+
+      streamTrigger.addEventListener('click', streamNextLine);
+
+      // Deploy & Console actions
+      document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const action = btn.dataset.action;
+          if (action === 'engineer') {
+            e.preventDefault();
+            showToast('<strong>Engineer dispatch:</strong> Reserved B200/H100 cluster inquiry queued.');
+          } else if (action === 'console') {
+            e.preventDefault();
+            showToast(`Opening RACK Console · <strong>${selectedGpu}</strong> @ <strong>${selectedRegion}</strong>`);
+          } else {
+            e.preventDefault();
+            showToast(`Provisioning RACK <strong>${selectedGpu}</strong> in <strong>${selectedRegion}</strong> (&lt;60s)...`);
+          }
+        });
+      });
+
+      // Newsletter submit
+      document.getElementById('newsletterForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('emailInput');
+        if (input.value.trim()) {
+          showToast(`Subscribed <strong>${input.value.trim()}</strong> to RACK dispatches.`);
+          input.value = '';
+        }
+      });
+    })();
+  </script>
+
+  <script type="module">
+    import { initHero3D } from './assets/hero-3d.js';
+    initHero3D('hero3dCanvasWrap');
+  </script>
+</body>
+</html>

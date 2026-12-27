@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RACK. — Letter-Integrated Brand Identity & Motion Preview</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050608;
+      --panel: #0b0d11;
+      --border: #1b1f27;
+      --crimson: #ff1e38;
+      --text: #f4f5f7;
+      --muted: #8b909a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      padding: 36px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .sheet {
+      width: 1080px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .header-meta span.tag {
+      color: var(--crimson);
+      font-weight: 600;
+    }
+
+    /* Main Hero Wordmark Stage */
+    .hero-stage {
+      position: relative;
+      background:
+        radial-gradient(380px 180px at 36% 52%, rgba(255, 30, 56, 0.16), transparent 75%),
+        linear-gradient(180deg, #0c0e13 0%, #07080b 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      height: 310px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    .wordmark-img {
+      width: 660px;
+      height: auto;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 12px 34px rgba(255, 30, 56, 0.18));
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-caption {
+      position: absolute;
+      bottom: 18px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 3-Column Breakdown Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 230px;
+    }
+
+    .card.crimson-card {
+      background: linear-gradient(145deg, #eb0029 0%, #b8001f 100%);
+      border-color: #ff3b52;
+    }
+
+    .card.light-card {
+      background: #f4f5f7;
+      border-color: #dcdfe5;
+      color: #090b0e;
+    }
+
+    .card-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .crimson-card .card-kicker { color: rgba(255, 255, 255, 0.78); }
+    .light-card .card-kicker { color: #5d626d; }
+
+    .mark-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 0;
+    }
+
+    .mark-standalone {
+      width: 124px;
+      height: auto;
+    }
+
+    .crimson-card .mark-standalone {
+      filter: brightness(0) invert(1);
+    }
+
+    .card-note {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .crimson-card .card-note { color: rgba(255, 255, 255, 0.88); }
+    .light-card .card-note { color: #454a54; }
+
+    /* Live Interactive Navbar & Button Preview Bar */
+    .ui-context-bar {
+      background: #07080a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-mock-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-logo-mini {
+      height: 28px;
+      width: auto;
+    }
+
+    .nav-mock-links {
+      display: flex;
+      gap: 22px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .replay-btn {
+      background: var(--crimson);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .replay-btn:hover { filter: brightness(1.12); }
+    .replay-btn:active { transform: translateY(1px); }
+
+    @keyframes slashIgnite {
+      0% { opacity: 0; transform: translateX(-18px) scale(0.96); filter: drop-shadow(0 0 0 rgba(255,30,56,0)); }
+      55% { opacity: 1; transform: translateX(2px) scale(1.01); filter: drop-shadow(0 0 28px rgba(255,30,56,0.55)); }
+      100% { opacity: 1; transform: translateX(0) scale(1); filter: drop-shadow(0 12px 34px rgba(255,30,56,0.18)); }
+    }
+
+    .animate-ignite {
+      animation: slashIgnite 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="header-meta">
+      <span>BRAND SYNTHESIS // <span class="tag">ROG BLADE-EYE × RIOT FACETED STRIKE</span></span>
+      <span>LETTER-INTEGRATED WORDMARK ('A' = EMBLEM)</span>
+    </div>
+
+    <section class="hero-stage">
+      <img id="heroWordmark" class="wordmark-img animate-ignite" src="assets/rack-wordmark.svg" alt="RACK Letter-Integrated Wordmark" />
+      <div class="hero-caption">
+        <span>WORDMARK: R + [BLADE-GAUNTLET 'A'] + C + K</span>
+        <span>UNIFIED 64° ESPORTS SHEAR GRID · #C4DD0E / #F4F5F7</span>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <span class="card-kicker">01 // Standalone Emblem (Dark)</span>
+        <div class="mark-center">
+          <img class="mark-standalone" src="assets/raze-mark.svg" alt="RAZE Standalone Icon" />
+        </div>
+        <p class="card-note">Faceted Riot-style armor knuckles ascend on the left while an aerodynamic ROG predator-eye slash forms the crossbar of the <strong>A</strong>.</p>
+      </div>
+
+      <div class="card crimson-card">
+        <span class="card-kicker">02 // Esports Badge (Crimson)</span>
+        <div class="mark-center">
+          <img class="mark-standalone" src="assets/raze-mark.svg" alt="RAZE White Knockout Icon" />
+        </div>
+        <p class="card-note">High-contrast monochrome knockout for hardware LEDs, avatars, and tournament broadcast bugs.</p>
+      </div>
+
+      <div class="card light-card">
+        <span class="card-kicker">03 // Light Surface Lockup</span>
+        <div class="mark-center">
+          <img class="mark-standalone" src="assets/raze-mark.svg" alt="RAZE Emblem on Light" />
+        </div>
+        <p class="card-note">Clean negative-space channels keep the detached thumb shard and inner eye slit crisp even at 24px.</p>
+      </div>
+    </section>
+
+    <section class="ui-context-bar">
+      <div class="nav-mock-left">
+        <img class="nav-logo-mini" src="assets/rack-wordmark.svg" alt="RACK mini nav logo" />
+        <div class="nav-mock-links">
+          <span>Models</span>
+          <span>Pricing</span>
+          <span>Regions</span>
+        </div>
+      </div>
+      <button class="replay-btn" id="replayBtn" type="button">Replay Ignition →</button>
+    </section>
+  </div>
+
+  <script>
+    const btn = document.getElementById('replayBtn');
+    const wm = document.getElementById('heroWordmark');
+    btn.addEventListener('click', () => {
+      wm.classList.remove('animate-ignite');
+      void wm.offsetWidth;
+      wm.classList.add('animate-ignite');
+    });
+  </script>
+</body>
+</html>
