@@ -3213,36 +3213,44 @@
             }
 
             vec3 finalCol = mix(nativeCol, merged, uMerge);
-            gl_FragColor = vec4(finalCol, 1.0);
+            // Smooth smoked-glass edge fade (soft bottom melt + gentle top & side glass feather — zero harsh box cut)
+            float fadeBottom = smoothstep(0.0, 0.24, vUv.y);
+            float fadeTop    = smoothstep(1.0, 0.86, vUv.y);
+            float fadeSides  = smoothstep(0.0, 0.05, vUv.x) * smoothstep(1.0, 0.95, vUv.x);
+            float glassAlpha = fadeBottom * fadeTop * fadeSides;
+            if (glassAlpha < 0.005) discard;
+            gl_FragColor = vec4(finalCol, glassAlpha);
           }
-        `
+        `,
+        transparent: true,
+        depthWrite: false
       });
 
       const panelBodyMat = new THREE.MeshStandardMaterial({
-        color: 0x0b0e12,
-        metalness: 0.82,
-        roughness: 0.34,
-        envMapIntensity: 0.65
+        color: 0x101614,
+        metalness: 0.88,
+        roughness: 0.18,
+        envMapIntensity: 0.9,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false
       });
       const panelBackMat = new THREE.MeshStandardMaterial({
-        color: 0x07090c,
-        metalness: 0.72,
-        roughness: 0.48,
-        envMapIntensity: 0.45
+        color: 0x080c0a,
+        metalness: 0.78,
+        roughness: 0.28,
+        envMapIntensity: 0.6,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false
       });
 
       const panelSlab = new THREE.Mesh(
         new THREE.BoxGeometry(panelBaseW, panelBaseH, panelD),
         [panelBodyMat, panelBodyMat, panelBodyMat, panelBodyMat, panelScreenMat, panelBackMat]
       );
-      panelSlab.renderOrder = 2;
+      panelSlab.renderOrder = 1;
       videoPanelGroup.add(panelSlab);
-
-      // Subtle architectural lime hairline frame around the 3D video monolith
-      const edgeMat = new THREE.LineBasicMaterial({ color: 0x5c6e14, transparent: true, opacity: 0.42 });
-      const panelEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(panelBaseW + 0.02, panelBaseH + 0.02, panelD + 0.02)), edgeMat);
-      panelEdges.renderOrder = 3;
-      videoPanelGroup.add(panelEdges);
 
       // Upgrade front screen texture to live VideoTexture as soon as heroBgVideo has decoded frames
       let videoTex = null;
