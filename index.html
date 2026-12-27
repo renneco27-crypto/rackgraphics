@@ -2953,6 +2953,7 @@
       const renderer = new THREE.WebGLRenderer({
         antialias: !IS_MOBILE,
         alpha: true,
+        stencil: true,
         powerPreference: IS_MOBILE ? 'default' : 'high-performance'
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.35 : 1.75));
@@ -3399,6 +3400,13 @@
       });
       floorReflector.material.transparent = true;
       floorReflector.material.depthWrite = false;
+      // Hardware stencil mask: NEVER draw floor reflection on any pixel occupied by the GPU GLB!
+      floorReflector.material.stencilWrite = true;
+      floorReflector.material.stencilRef = 1;
+      floorReflector.material.stencilFunc = THREE.NotEqualStencilFunc;
+      floorReflector.material.stencilFail = THREE.KeepStencilOp;
+      floorReflector.material.stencilZFail = THREE.KeepStencilOp;
+      floorReflector.material.stencilZPass = THREE.KeepStencilOp;
       floorReflector.rotation.x = -Math.PI / 2;
       floorReflector.position.set(0, floorY, 0.0);
       floorReflector.renderOrder = 2;
@@ -3412,7 +3420,9 @@
         videoPanelGroup.visible = false;
         heroTextMesh.visible = false;
         neonGroup.visible = false;
+        for (let i = 0; i < glbMaterials.length; i++) glbMaterials[i].stencilWrite = false;
         origReflectorRender.call(this, r, s, c);
+        for (let i = 0; i < glbMaterials.length; i++) glbMaterials[i].stencilWrite = true;
         videoPanelGroup.visible = prevPanel;
         heroTextMesh.visible = prevText;
         neonGroup.visible = prevNeon;
@@ -3444,6 +3454,13 @@
             obj.receiveShadow = false;
             obj.material.side = THREE.FrontSide;
             obj.material.envMapIntensity = 1.05;
+            // Write stencil=1 on every GPU pixel so floorReflector NEVER overlaps the GPU!
+            obj.material.stencilWrite = true;
+            obj.material.stencilRef = 1;
+            obj.material.stencilFunc = THREE.AlwaysStencilFunc;
+            obj.material.stencilFail = THREE.KeepStencilOp;
+            obj.material.stencilZFail = THREE.KeepStencilOp;
+            obj.material.stencilZPass = THREE.ReplaceStencilOp;
             if (obj.material.metalness !== undefined) {
               obj.material.metalness = Math.max(obj.material.metalness, 0.78);
               obj.material.roughness = Math.min(obj.material.roughness, 0.28);
