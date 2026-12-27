@@ -372,7 +372,6 @@ export function initHero3D(containerId = 'hero3dCanvasWrap') {
   // ------------------------------------------------------------------
   // 4. INTERACTIONS: SPIN GPU (DRAG) + HOVER-ONLY HORIZONTAL SHIFT ON WINGS
   // ------------------------------------------------------------------
-  const spinHint = document.getElementById('gpuSpinHint');
   let isDragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -398,7 +397,6 @@ export function initHero3D(containerId = 'hero3dCanvasWrap') {
     lastX = e.clientX;
     lastY = e.clientY;
     container.style.cursor = 'grabbing';
-    if (spinHint) spinHint.style.opacity = '0';
     container.setPointerCapture(e.pointerId);
   });
 
