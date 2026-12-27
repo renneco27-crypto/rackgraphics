@@ -1663,15 +1663,104 @@
         aspect-ratio: auto;
         min-height: 760px;
       }
+
+      /* 8x H100 blade card: keep the desktop proportions when stacked so the
+         blade stays inside its own card instead of covering the tokens chart */
+      .metric-2 {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+        max-height: 420px;
+        overflow: hidden;
+      }
+      .blade-fly-img {
+        width: auto;
+        height: 58%;
+        max-width: 76%;
+        object-fit: contain;
+        right: 5%;
+        bottom: 11%;
+      }
+      .metric-2:hover .blade-fly-img {
+        transform: translateY(-14px) scale(1.04) rotate(-1deg);
+      }
+      .metric-3 {
+        min-height: 0;
+        padding: 28px 26px;
+      }
+
+      /* Sold Out card: crystal anchored bottom-right, bigger and higher contrast */
+      .soldout-content {
+        min-height: 240px;
+      }
+      .soldout-crystal-svg {
+        right: 0;
+        bottom: 0;
+        width: 62%;
+        height: 100%;
+        opacity: 1;
+        filter: drop-shadow(-10px -6px 18px rgba(12, 16, 10, 0.35)) contrast(1.35) brightness(0.85);
+      }
     }
 
     @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 0 14px;
+      }
+      .rack-logo-svg {
+        height: 19px;
+      }
       .nav-links {
-        gap: 18px;
-        font-size: 12px;
+        gap: 14px;
+        font-size: 11.5px;
+      }
+      .nav-console {
+        font-size: 11.5px;
+      }
+      .hero {
+        aspect-ratio: 4 / 3.4;
+        min-height: 330px;
+      }
+      .hero-type-layer {
+        top: 29%;
+        width: 92%;
+      }
+      .hero-headline {
+        font-size: clamp(64px, 19vw, 96px);
+      }
+      .hero-controls-layer {
+        width: 92%;
+      }
+      .hero-cta {
+        left: 0;
+        bottom: 14px;
+        height: 36px;
+        padding: 0 14px;
+        font-size: 13px;
       }
       .hero-specs-caption {
         display: none;
+      }
+      .container {
+        width: calc(100% - 24px);
+      }
+      .ship-card {
+        min-height: 270px;
+        padding: 28px 22px 26px;
+      }
+      .code-body {
+        font-size: 11.5px;
+        overflow-x: auto;
+      }
+      .live-token-preview {
+        padding: 0 16px 10px 16px;
+        font-size: 11px;
+      }
+      .code-footer {
+        padding: 0 14px;
+        font-size: 11.5px;
+      }
+      .soldout-crystal-svg {
+        width: 68%;
       }
       .join-rack-text {
         white-space: normal;
@@ -1993,19 +2082,19 @@
 
       <a href="#contact" class="soldout-card" data-action="engineer">
         <!-- Crisp Grey-Shadow Geometric Crystal Facets (Pure Vector SVG) -->
-        <svg class="soldout-crystal-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="soldout-crystal-svg" viewBox="0 0 260 260" preserveAspectRatio="xMaxYMax meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="cGreyDark" x1="120" y1="30" x2="255" y2="250" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#2B3028" stop-opacity="0.46"/>
-              <stop offset="100%" stop-color="#141713" stop-opacity="0.62"/>
+              <stop offset="0%" stop-color="#1E241A" stop-opacity="0.68"/>
+              <stop offset="100%" stop-color="#0C0F0A" stop-opacity="0.82"/>
             </linearGradient>
             <linearGradient id="cGreyMid" x1="70" y1="90" x2="240" y2="245" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#3C4238" stop-opacity="0.34"/>
-              <stop offset="100%" stop-color="#1E221C" stop-opacity="0.54"/>
+              <stop offset="0%" stop-color="#2D3427" stop-opacity="0.52"/>
+              <stop offset="100%" stop-color="#141812" stop-opacity="0.72"/>
             </linearGradient>
             <linearGradient id="cGreyLight" x1="140" y1="45" x2="250" y2="170" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#585E54" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="#2A2F27" stop-opacity="0.44"/>
+              <stop offset="0%" stop-color="#485240" stop-opacity="0.46"/>
+              <stop offset="100%" stop-color="#1D221A" stop-opacity="0.64"/>
             </linearGradient>
           </defs>
           <!-- Outer soft grey shadow base facets -->
@@ -2014,12 +2103,12 @@
           <!-- Upper primary crystal spire -->
           <polygon points="174,118 206,36 260,72 224,184" fill="url(#cGreyDark)"/>
           <polygon points="206,36 260,72 260,152 224,184" fill="url(#cGreyLight)"/>
-          <polygon points="224,184 260,152 260,260 188,260" fill="#171A15" fill-opacity="0.56"/>
+          <polygon points="224,184 260,152 260,260 188,260" fill="#11150F" fill-opacity="0.76"/>
           <!-- Lower-left angular bevels -->
-          <polygon points="58,260 95,126 154,190 118,260" fill="#1D211B" fill-opacity="0.48"/>
-          <polygon points="154,190 174,118 224,184" fill="#464D42" fill-opacity="0.26"/>
+          <polygon points="58,260 95,126 154,190 118,260" fill="#161A13" fill-opacity="0.68"/>
+          <polygon points="154,190 174,118 224,184" fill="#3B4435" fill-opacity="0.44"/>
           <!-- Razor-sharp structural grey-white wireframe ridges -->
-          <g stroke="#222620" stroke-opacity="0.55" stroke-width="1.2">
+          <g stroke="#141811" stroke-opacity="0.75" stroke-width="1.5">
             <path d="M15 260L95 126L174 118L206 36L260 72"/>
             <path d="M95 126L154 190L224 184L206 36"/>
             <path d="M174 118L118 260"/>
@@ -2028,7 +2117,7 @@
             <path d="M58 260L154 190"/>
           </g>
           <!-- Subtle crisp specular highlight lines on top ridges -->
-          <g stroke="#F0F5D8" stroke-opacity="0.34" stroke-width="0.9">
+          <g stroke="#F4FFBE" stroke-opacity="0.58" stroke-width="1.2">
             <path d="M206 36L224 184"/>
             <path d="M95 126L174 118"/>
             <path d="M154 190L224 184"/>
@@ -2354,9 +2443,25 @@
       neonRectLeft.lookAt(-0.8, -0.45, 0.0);
       scene.add(neonRectLeft);
 
-      const pulsePoint = new THREE.PointLight(0xd4ff1f, 3.6, 8.5, 1.8);
+      const neonRectRight = new THREE.RectAreaLight(0xbef212, 4.8, 2.6, 0.35);
+      neonRectRight.position.set(2.4, -1.18, 0.65);
+      neonRectRight.lookAt(0.5, -0.45, 0.1);
+      scene.add(neonRectRight);
+
+      const pulsePoint = new THREE.PointLight(0xd4ff1f, 3.6, 9.5, 1.6);
       pulsePoint.position.set(-0.9, -1.16, 1.25);
       scene.add(pulsePoint);
+
+      // Dynamic neon reflection light that sweeps across the GPU faces when spun
+      const spinSweepLight = new THREE.PointLight(0xdeff2e, 0.4, 9.0, 1.4);
+      spinSweepLight.position.set(0.6, 0.4, 2.2);
+      scene.add(spinSweepLight);
+
+      // Front-upper neon bounce to illuminate brushed metal fins & bevels during spin
+      const gpuNeonBounce = new THREE.RectAreaLight(0xd8ff24, 0.8, 3.8, 1.4);
+      gpuNeonBounce.position.set(0.24, 0.85, 2.4);
+      gpuNeonBounce.lookAt(0.24, -0.68, 0.28);
+      scene.add(gpuNeonBounce);
 
       const wingLightL = new THREE.PointLight(0xb8ee0e, 4.2, 7.5, 1.5);
       wingLightL.position.set(-5.2, -0.55, 1.2);
@@ -2407,13 +2512,14 @@
             void main() {
               float edgeFade = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
               float crossDist = abs(vUv.y - 0.5) * 2.0;
-              float core = exp(-crossDist * crossDist * 14.0);
-              float halo = exp(-crossDist * crossDist * 2.8);
-              float travel = 0.72 + 0.28 * sin(vUv.x * 10.0 - uTime * uSpeed + uPhase);
+              float core = exp(-crossDist * crossDist * (14.0 - uSpinBoost * 4.5));
+              float halo = exp(-crossDist * crossDist * (2.8 - uSpinBoost * 0.7));
+              float travel = 0.72 + 0.28 * sin(vUv.x * 10.0 - uTime * (uSpeed + uSpinBoost * 2.8) + uPhase);
               float hotspot = exp(-pow((vUv.x - 0.44), 2.0) * 7.5) * 0.65 + 0.55;
-              vec3 col = mix(uGlowColor, uCoreColor, core * 0.88);
-              float alpha = (core * 1.15 + halo * 0.52) * edgeFade * travel * hotspot * (uIntensity + uSpinBoost * 0.35);
-              gl_FragColor = vec4(col * (1.2 + core * 0.9), clamp(alpha, 0.0, 1.0));
+              vec3 col = mix(uGlowColor, uCoreColor, clamp(core * 0.88 + uSpinBoost * 0.28, 0.0, 1.0));
+              float boost = uIntensity * (1.0 + uSpinBoost * 1.15);
+              float alpha = (core * 1.15 + halo * (0.52 + uSpinBoost * 0.35)) * edgeFade * travel * hotspot * boost;
+              gl_FragColor = vec4(col * (1.2 + core * 0.9 + uSpinBoost * 0.95), clamp(alpha, 0.0, 1.0));
             }
           `,
           transparent: true,
@@ -2515,8 +2621,8 @@
             float pool = exp(-r * r * 3.4);
             float ring = exp(-pow(r - 0.58, 2.0) * 22.0) * 0.42;
             float breathe = 0.88 + 0.12 * sin(uTime * 1.8);
-            vec3 col = vec3(0.58, 0.84, 0.04) * (pool * 0.42 + ring) * breathe * (1.0 + uSpinBoost * 0.25);
-            float a = clamp((pool * 0.34 + ring * 0.55) * breathe, 0.0, 0.72);
+            vec3 col = vec3(0.62, 0.90, 0.05) * (pool * 0.45 + ring) * breathe * (1.0 + uSpinBoost * 0.95);
+            float a = clamp((pool * 0.36 + ring * 0.58) * breathe * (1.0 + uSpinBoost * 0.45), 0.0, 0.88);
             gl_FragColor = vec4(col, a);
           }
         `,
@@ -2535,15 +2641,17 @@
       const gltfLoader = new GLTFLoader();
       gltfLoader.setDRACOLoader(dracoLoader);
 
+      const INITIAL_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.14, -0.30, 0.0, 'YXZ'));
+
       const gpuPivot = new THREE.Group();
       gpuPivot.position.set(0.24, -0.68, 0.28);
-      gpuPivot.rotation.set(0.14, -0.30, 0.0);
+      gpuPivot.quaternion.copy(INITIAL_QUAT);
       scene.add(gpuPivot);
 
       const gpuMirrorPivot = new THREE.Group();
       gpuMirrorPivot.position.set(0.24, -1.86, 0.28);
       gpuMirrorPivot.scale.set(1, -0.65, 1);
-      gpuMirrorPivot.rotation.set(-0.14, -0.30, 0.0);
+      gpuMirrorPivot.quaternion.set(-INITIAL_QUAT.x, INITIAL_QUAT.y, -INITIAL_QUAT.z, INITIAL_QUAT.w);
       scene.add(gpuMirrorPivot);
 
       const WING_LEFT_BASE_X = -5.55;
@@ -2556,6 +2664,9 @@
       const rightWingPivot = new THREE.Group();
       rightWingPivot.position.set(WING_RIGHT_BASE_X, -0.25, -0.45);
       scene.add(rightWingPivot);
+
+      const gpuMaterials = [];
+      const NEON_EMISSIVE_COLOR = new THREE.Color(0xb8f014);
 
       function normalizeModel(root, targetMaxDim) {
         const box = new THREE.Box3().setFromObject(root);
@@ -2574,11 +2685,16 @@
         normalizeModel(model, 3.85);
         model.traverse((obj) => {
           if (obj.isMesh && obj.material) {
-            obj.material.envMapIntensity = 1.15;
+            obj.material.envMapIntensity = 1.25;
             if (obj.material.metalness !== undefined) {
-              obj.material.metalness = Math.max(obj.material.metalness, 0.65);
-              obj.material.roughness = Math.min(obj.material.roughness, 0.42);
+              obj.material.metalness = Math.max(obj.material.metalness, 0.72);
+              obj.material.roughness = Math.min(obj.material.roughness, 0.34);
             }
+            if (obj.material.emissive) {
+              obj.material.emissive.copy(NEON_EMISSIVE_COLOR);
+              obj.material.emissiveIntensity = 0.0;
+            }
+            gpuMaterials.push(obj.material);
           }
         });
         gpuPivot.add(model);
@@ -2620,17 +2736,50 @@
       let lastY = 0;
       let velY = 0;
       let velX = 0;
-      let targetRotY = -0.30;
-      let targetRotX = 0.14;
+      let spinGlow = 0;
+      const targetQuat = INITIAL_QUAT.clone();
+      const currentQuat = INITIAL_QUAT.clone();
+      const WORLD_X = new THREE.Vector3(1, 0, 0);
+      const WORLD_Y = new THREE.Vector3(0, 1, 0);
+      const qDeltaX = new THREE.Quaternion();
+      const qDeltaY = new THREE.Quaternion();
       let wingLeftTargetX = WING_LEFT_BASE_X;
       let wingRightTargetX = WING_RIGHT_BASE_X;
+
+      function applyTrackballDelta(rotY, rotX) {
+        if (Math.abs(rotY) > 1e-6) {
+          qDeltaY.setFromAxisAngle(WORLD_Y, rotY);
+          targetQuat.premultiply(qDeltaY);
+        }
+        if (Math.abs(rotX) > 1e-6) {
+          qDeltaX.setFromAxisAngle(WORLD_X, rotX);
+          targetQuat.premultiply(qDeltaX);
+        }
+        targetQuat.normalize();
+      }
 
       function isPointerOverGPU(clientX, clientY) {
         const rect = container.getBoundingClientRect();
         const nx = (clientX - rect.left) / rect.width;
         const ny = (clientY - rect.top) / rect.height;
-        return nx >= 0.22 && nx <= 0.78 && ny >= 0.34 && ny <= 0.94;
+        return nx >= 0.16 && nx <= 0.84 && ny >= 0.24 && ny <= 0.96;
       }
+
+      // Prevent vertical page scroll on touchscreens ONLY when dragging the 3D GPU
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          const touch = e.touches[0];
+          if (isPointerOverGPU(touch.clientX, touch.clientY)) {
+            e.preventDefault();
+          }
+        }
+      }, { passive: false });
+
+      container.addEventListener('touchmove', (e) => {
+        if (isDragging && e.touches.length === 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
 
       container.addEventListener('pointerdown', (e) => {
         if (!isPointerOverGPU(e.clientX, e.clientY)) return;
@@ -2661,10 +2810,9 @@
           const dy = e.clientY - lastY;
           lastX = e.clientX;
           lastY = e.clientY;
-          velY = dx * 0.0085;
-          velX = dy * 0.0045;
-          targetRotY += velY;
-          targetRotX = Math.max(-0.35, Math.min(0.65, targetRotX + velX));
+          velY = dx * 0.0095;
+          velX = dy * 0.0095;
+          applyTrackballDelta(velY, velX);
         } else {
           container.style.cursor = isPointerOverGPU(e.clientX, e.clientY) ? 'grab' : 'default';
         }
@@ -2683,6 +2831,25 @@
         wingRightTargetX = WING_RIGHT_BASE_X;
       });
 
+      function updateCameraFraming() {
+        const w = container.clientWidth;
+        const h = Math.max(1, container.clientHeight);
+        const aspect = w / h;
+        camera.aspect = aspect;
+        // Pull back slightly on narrow portrait screens so the GPU + neon arcs stay well-proportioned
+        if (aspect < 1.35) {
+          const extraZ = (1.35 - aspect) * 4.2;
+          camera.position.set(0, 1.32, 8.6 + extraZ);
+          camera.lookAt(0, -0.45, 0);
+        } else {
+          camera.position.set(0, 1.38, 8.6);
+          camera.lookAt(0, -0.35, 0);
+        }
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+      updateCameraFraming();
+
       const clock = new THREE.Clock();
       function animate() {
         requestAnimationFrame(animate);
@@ -2690,43 +2857,65 @@
         neonUniforms.uTime.value = t;
 
         if (!isDragging) {
-          targetRotY += velY;
-          velY *= 0.94;
-          velX *= 0.90;
+          applyTrackballDelta(velY, velX);
+          velY *= 0.945;
+          velX *= 0.945;
         }
 
-        const spinEnergy = Math.min(1.0, Math.abs(velY) * 18.0);
-        neonUniforms.uSpinBoost.value += (spinEnergy - neonUniforms.uSpinBoost.value) * 0.1;
+        // Total 3D angular spin energy -> fast charge-up, smooth neon afterglow decay
+        const angularSpeed = Math.hypot(velX, velY);
+        const spinEnergy = Math.min(1.0, angularSpeed * 26.0);
+        const lerpRate = spinEnergy > spinGlow ? 0.22 : 0.045;
+        spinGlow += (spinEnergy - spinGlow) * lerpRate;
+        neonUniforms.uSpinBoost.value = spinGlow;
 
         const hoverY = Math.sin(t * 1.55) * 0.03;
         gpuPivot.position.y = -0.68 + hoverY;
-        gpuPivot.rotation.y += (targetRotY - gpuPivot.rotation.y) * 0.14;
-        gpuPivot.rotation.x += (targetRotX - gpuPivot.rotation.x) * 0.14;
+        currentQuat.slerp(targetQuat, 0.18);
+        gpuPivot.quaternion.copy(currentQuat);
 
+        // Accurate horizontal-floor reflection of free 3D orientation
         gpuMirrorPivot.position.y = -1.86 - hoverY * 0.65;
-        gpuMirrorPivot.rotation.y = gpuPivot.rotation.y;
-        gpuMirrorPivot.rotation.x = -gpuPivot.rotation.x;
+        gpuMirrorPivot.quaternion.set(-currentQuat.x, currentQuat.y, -currentQuat.z, currentQuat.w);
 
         leftWingPivot.position.x += (wingLeftTargetX - leftWingPivot.position.x) * 0.09;
         rightWingPivot.position.x += (wingRightTargetX - rightWingPivot.position.x) * 0.09;
 
-        const arcT = (Math.sin(t * 0.65) * 0.5 + 0.5) * 0.64 + 0.18;
+        // Reactive physical neon lights & reflections across GPU metal surfaces
+        const arcT = (Math.sin(t * (0.65 + spinGlow * 1.6)) * 0.5 + 0.5) * 0.64 + 0.18;
         const lp = mainCurve.getPoint(arcT);
-        pulsePoint.position.set(lp.x, lp.y - 1.15, lp.z + 0.18);
-        pulsePoint.intensity = 3.4 + Math.sin(t * 2.4) * 0.9 + spinEnergy * 2.4;
-        neonRectCenter.intensity = 8.0 + Math.sin(t * 1.9) * 1.4 + spinEnergy * 3.0;
+        pulsePoint.position.set(lp.x, lp.y - 1.05, lp.z + 0.35);
+        pulsePoint.intensity = 3.6 + Math.sin(t * 2.4) * 0.9 + spinGlow * 11.5;
+
+        neonRectCenter.intensity = 8.2 + Math.sin(t * 1.9) * 1.4 + spinGlow * 15.0;
+        neonRectLeft.intensity = 5.2 + spinGlow * 10.5;
+        neonRectRight.intensity = 4.8 + spinGlow * 10.5;
+        gpuNeonBounce.intensity = 0.8 + spinGlow * 11.0;
+
+        // Orbiting specular neon light that glints off the rotating GPU bevels
+        const sweepAngle = t * 2.6 + spinGlow * 4.0;
+        spinSweepLight.position.set(
+          0.24 + Math.cos(sweepAngle) * 2.4,
+          -0.2 + Math.sin(sweepAngle * 0.7) * 1.1,
+          1.8 + Math.sin(sweepAngle) * 1.2
+        );
+        spinSweepLight.intensity = 0.4 + spinGlow * 12.5;
+
+        // Brighten GPU surface reflectivity & subtle lime neon sheen while spinning
+        for (let i = 0; i < gpuMaterials.length; i++) {
+          const mat = gpuMaterials[i];
+          mat.envMapIntensity = 1.25 + spinGlow * 0.85;
+          if (mat.emissive) {
+            mat.emissiveIntensity = spinGlow * 0.24;
+          }
+        }
+        renderer.toneMappingExposure = 1.24 + spinGlow * 0.16;
 
         renderer.render(scene, camera);
       }
       animate();
 
-      const ro = new ResizeObserver(() => {
-        const w = container.clientWidth;
-        const h = Math.max(1, container.clientHeight);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      });
+      const ro = new ResizeObserver(updateCameraFraming);
       ro.observe(container);
     })();
   </script>
