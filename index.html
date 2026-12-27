@@ -356,6 +356,65 @@
       margin-top: 12px;
     }
 
+    @property --shine-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes borderShineOrbit {
+      from { --shine-angle: 0deg; }
+      to   { --shine-angle: 360deg; }
+    }
+
+    /* Animated perimeter shine traveling smoothly along dark card outlines */
+    .ship-card,
+    .code-card,
+    .metric-1,
+    .metric-3,
+    .gpus-card,
+    .regions-card {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .ship-card::after,
+    .code-card::after,
+    .metric-1::after,
+    .metric-3::after,
+    .gpus-card::after,
+    .regions-card::after,
+    .metric-2-base-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: conic-gradient(
+        from var(--shine-angle),
+        transparent 0deg,
+        transparent 285deg,
+        rgba(196, 221, 14, 0.18) 315deg,
+        rgba(217, 246, 25, 0.85) 342deg,
+        rgba(248, 255, 196, 0.95) 352deg,
+        transparent 360deg
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 8;
+      animation: borderShineOrbit 5.8s linear infinite;
+    }
+
+    .code-card::after        { animation-delay: -1.4s; animation-duration: 6.4s; }
+    .metric-1::after         { animation-delay: -2.6s; animation-duration: 5.5s; }
+    .metric-2-base-wrap::before { animation-delay: -0.9s; animation-duration: 5.2s; z-index: 4; }
+    .metric-3::after         { animation-delay: -3.8s; animation-duration: 6.1s; }
+    .gpus-card::after        { animation-delay: -1.9s; animation-duration: 6.8s; }
+    .regions-card::after     { animation-delay: -4.2s; animation-duration: 5.9s; }
+
     .ship-card {
       position: relative;
       border-radius: 16px;
@@ -363,10 +422,11 @@
       background:
         radial-gradient(280px 160px at 120px 86%, rgba(176, 212, 14, 0.24), rgba(176, 212, 14, 0.05) 58%, transparent 82%),
         linear-gradient(180deg, #070908 0%, #040605 100%);
-      padding: clamp(34px, 3.4vw, 48px) clamp(28px, 2.8vw, 38px) 34px;
+      padding: clamp(30px, 3.2vw, 44px) clamp(24px, 2.8vw, 38px) 30px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 20px;
       min-height: 356px;
       overflow: hidden;
     }
@@ -386,11 +446,66 @@
       font-size: clamp(15px, 1.3vw, 18.5px);
       line-height: 1.38;
       color: #8d908b;
-      max-width: 340px;
+      max-width: 380px;
+    }
+
+    .ship-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .ship-spec-pill {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid #1b211c;
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .ship-spec-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(14px, 1.2vw, 16px);
+      font-weight: 600;
+      color: #dff05c;
+      letter-spacing: -0.01em;
+    }
+
+    .ship-spec-lbl {
+      font-size: 11.5px;
+      color: #7d837b;
+      line-height: 1.2;
     }
 
     .ship-cta-wrap {
-      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .ship-live-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: #939a8e;
+      letter-spacing: 0.04em;
+    }
+
+    .ship-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c6df0f;
+      box-shadow: 0 0 8px rgba(198, 223, 15, 0.75);
+      animation: ledPulse 1.9s ease-in-out infinite;
     }
 
     /* Code Editor Card */
@@ -987,46 +1102,59 @@
 
     .table-cols {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1.1fr;
+      grid-template-columns: 1.1fr 0.9fr 1fr;
+      gap: 12px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
       letter-spacing: 0.08em;
-      color: #737772;
-      padding: 0 4px 12px 14px;
-      border-bottom: 1px solid #121514;
+      color: #9ca19a;
+      padding: 0 12px 12px 20px;
+      border-bottom: 1px solid #1b201d;
     }
 
-    .table-cols span:nth-child(2),
+    .table-cols span:nth-child(2) {
+      text-align: center;
+    }
     .table-cols span:nth-child(3) {
       text-align: right;
     }
 
     .gpu-row {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1.1fr;
+      grid-template-columns: 1.1fr 0.9fr 1fr;
+      gap: 12px;
       align-items: center;
       height: 54px;
-      padding: 0 4px 0 14px;
-      border-bottom: 1px solid #101312;
+      padding: 0 12px 0 20px;
+      margin-top: 4px;
+      border-radius: 10px;
+      border: 1px solid transparent;
       font-size: 17px;
       cursor: pointer;
-      transition: background 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
 
-    .gpu-row:last-child {
-      border-bottom: none;
+    .gpu-row:nth-child(odd),
+    .region-row:nth-child(odd) {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .gpu-row.selected,
+    .region-row.selected {
+      background: rgba(196, 221, 14, 0.08);
+      border-color: rgba(196, 221, 14, 0.24);
     }
 
     .gpu-row:hover,
     .region-row:hover {
-      background: rgba(196, 221, 14, 0.045);
+      background: rgba(196, 221, 14, 0.06);
     }
 
     .gpu-name,
     .region-name {
       position: relative;
-      color: #e7e9e3;
-      font-weight: 500;
+      color: #f0f2ec;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
     }
@@ -1049,15 +1177,20 @@
     }
 
     .gpu-mem {
-      text-align: right;
-      color: #787c77;
-      font-size: 16px;
+      justify-self: center;
+      font-family: 'JetBrains Mono', monospace;
+      color: #c2c6bf;
+      font-size: 13.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid #202522;
     }
 
     .gpu-price {
       text-align: right;
       color: #eff1eb;
-      font-weight: 500;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
 
@@ -1082,45 +1215,55 @@
     }
 
     .regions-card .kicker-right {
-      font-size: 10px;
+      font-size: 10.5px;
       letter-spacing: 0.05em;
+      color: #9ca19a;
     }
 
     .region-cols {
       display: grid;
-      grid-template-columns: 1fr 0.72fr 1.15fr;
+      grid-template-columns: 1fr 0.8fr 1.1fr;
+      gap: 10px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       letter-spacing: 0.07em;
-      color: #727671;
-      padding: 0 2px 12px 12px;
-      border-bottom: 1px solid #121514;
+      color: #9ca19a;
+      padding: 0 10px 12px 18px;
+      border-bottom: 1px solid #1b201d;
     }
 
+    .region-cols span:nth-child(2) {
+      text-align: center;
+    }
     .region-cols span:nth-child(3) {
       text-align: right;
     }
 
     .region-row {
       display: grid;
-      grid-template-columns: 1fr 0.72fr 1.15fr;
+      grid-template-columns: 1fr 0.8fr 1.1fr;
+      gap: 10px;
       align-items: center;
-      height: 62px;
-      padding: 0 2px 0 12px;
-      border-bottom: 1px solid #101312;
+      height: 58px;
+      padding: 0 10px 0 18px;
+      margin-top: 4px;
+      border-radius: 10px;
+      border: 1px solid transparent;
       font-size: 16px;
       cursor: pointer;
-      transition: background 0.14s ease;
-    }
-
-    .region-row:last-child {
-      border-bottom: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
 
     .region-ping {
-      color: #888c87;
-      font-size: 14.5px;
+      justify-self: center;
+      font-family: 'JetBrains Mono', monospace;
+      color: #c5cac3;
+      font-size: 13.5px;
       font-variant-numeric: tabular-nums;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid #202522;
     }
 
     .status-cell {
@@ -1669,24 +1812,31 @@
         min-height: 760px;
       }
 
-      /* 8x H100 blade card: keep the desktop proportions when stacked so the
-         blade stays inside its own card instead of covering the tokens chart */
+      /* 8x H100 blade card: let the GPU blade pop cleanly out above the card's
+         top border into dedicated headroom without touching the tokens chart */
       .metric-2 {
         min-height: 0;
         aspect-ratio: 16 / 9;
-        max-height: 420px;
-        overflow: hidden;
+        max-height: 360px;
+        margin-top: 28px;
+        overflow: visible;
       }
       .blade-fly-img {
         width: auto;
-        height: 58%;
-        max-width: 76%;
+        height: 80%;
+        max-width: 84%;
         object-fit: contain;
-        right: 5%;
-        bottom: 11%;
+        right: 4%;
+        bottom: 32%;
       }
-      .metric-2:hover .blade-fly-img {
-        transform: translateY(-14px) scale(1.04) rotate(-1deg);
+      .metric-2:hover .blade-fly-img,
+      .metric-2.popped .blade-fly-img {
+        transform: translateY(-28px) scale(1.06) rotate(-1.4deg);
+        filter: drop-shadow(0 30px 24px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 16px rgba(181, 214, 61, 0.2));
+      }
+      .metric-2.popped .blade-floor-shadow {
+        transform: scale(0.84, 0.72);
+        opacity: 0.48;
       }
       .metric-3 {
         min-height: 0;
@@ -1821,16 +1971,18 @@
   <!-- 2. 16:9 HERO STAGE (CENTERED WHAT'S NEXT. + THREE.JS SPINNABLE GPU + HOVER WINGS + NEON LIGHT PHYSICS) -->
   <section class="hero-wrap">
     <div class="hero">
-      <img class="hero-img" src="assets/hero-bg.webp" alt="RACK datacenter stage" />
+      <video class="hero-img" id="heroBgVideo" autoplay loop muted playsinline preload="metadata" poster="assets/hero-bg-wings.webp" aria-hidden="true">
+        <source src="assets/hero-bg.mp4" type="video/mp4" />
+      </video>
 
-      <!-- Centered Pure HTML/CSS Headline (sits at z-index: 2 behind the 3D GPU + Wings) -->
+      <!-- Centered Pure HTML/CSS Headline (sits at z-index: 2 behind the 3D GPU) -->
       <div class="hero-type-layer">
         <div class="hero-kicker">BUILT FOR</div>
         <h1 class="hero-headline">WHAT’S NEXT.</h1>
       </div>
 
-      <!-- Three.js WebGL Stage: Spinnable 3D GPU + Floor Mirror + Hover-Only Side Wings + GLSL Neon Light Arcs -->
-      <div class="hero-3d-stage" id="hero3dCanvasWrap" aria-label="Interactive 3D RACK GPU and obsidian wings"></div>
+      <!-- Three.js WebGL Stage: Spinnable 3D GPU + Swipe-Revealed Neon Light Physics -->
+      <div class="hero-3d-stage" id="hero3dCanvasWrap" aria-label="Interactive 3D RACK GPU"></div>
 
       <div class="hero-controls-layer">
         <button type="button" class="cta-lime hero-cta" data-action="deploy">
@@ -1850,10 +2002,27 @@
           <h2 class="ship-title">SHIP AI WITHOUT<br />WAITING ON GPUS.</h2>
           <p class="ship-sub">Bare metal for your code and<br />your game’s AI characters.</p>
         </div>
+
+        <div class="ship-specs" aria-label="Bare metal specs">
+          <div class="ship-spec-pill">
+            <span class="ship-spec-val">&lt;60s</span>
+            <span class="ship-spec-lbl">Cold-start boot</span>
+          </div>
+          <div class="ship-spec-pill">
+            <span class="ship-spec-val">0%</span>
+            <span class="ship-spec-lbl">Hypervisor tax</span>
+          </div>
+          <div class="ship-spec-pill">
+            <span class="ship-spec-val">NVLink</span>
+            <span class="ship-spec-lbl">900 GB/s fabric</span>
+          </div>
+        </div>
+
         <div class="ship-cta-wrap">
           <button type="button" class="cta-lime" data-action="deploy">
             <span>Deploy node</span><span class="arrow">→</span>
           </button>
+          <span class="ship-live-tag"><span class="ship-live-dot"></span>3 regions ready</span>
         </div>
       </div>
 
@@ -2438,29 +2607,32 @@
       rimTop.position.set(3.5, 4.2, -3.5);
       scene.add(rimTop);
 
-      // Core neon under-glow light (replaces 3 heavy RectAreaLights)
-      const neonUnderLight = new THREE.PointLight(0xc8fa12, 8.5, 11.0, 1.4);
+      // Core neon under-glow light (subtle at rest, medium-bright when swiped)
+      const neonUnderLight = new THREE.PointLight(0xc8fa12, 1.4, 11.0, 1.5);
       neonUnderLight.position.set(0.0, -1.22, 1.05);
       scene.add(neonUnderLight);
 
       // Dynamic neon reflection light that sweeps across the GPU faces when spun
-      const spinSweepLight = new THREE.PointLight(0xe0ff2e, 1.2, 10.0, 1.3);
+      const spinSweepLight = new THREE.PointLight(0xd8ff2a, 0.3, 10.0, 1.4);
       spinSweepLight.position.set(0.6, 0.45, 2.2);
       scene.add(spinSweepLight);
 
       // Travelling neon arc pulse light
-      const pulsePoint = new THREE.PointLight(0xd4ff1f, 4.2, 9.5, 1.5);
+      const pulsePoint = new THREE.PointLight(0xcaf618, 0.6, 9.5, 1.6);
       pulsePoint.position.set(-0.9, -1.16, 1.25);
       scene.add(pulsePoint);
 
-      // Coded Neon Light Physics (GLSL Energy Arcs + Wet Floor Scatter)
+      // Coded Neon Light Physics (Directional Swipe-Revealed Medium Glow)
       const neonGroup = new THREE.Group();
       neonGroup.position.set(0, -1.24, 0.15);
       scene.add(neonGroup);
 
       const neonUniforms = {
         uTime: { value: 0 },
-        uSpinBoost: { value: 0 }
+        uSpinBoost: { value: 0 },
+        uSlashReveal: { value: 0 },
+        uSwipeDir: { value: 1.0 },
+        uRevealProg: { value: 0.0 }
       };
 
       function createNeonArcShader(coreColor, glowColor, intensity, speed, phaseOffset) {
@@ -2468,6 +2640,9 @@
           uniforms: {
             uTime: neonUniforms.uTime,
             uSpinBoost: neonUniforms.uSpinBoost,
+            uSlashReveal: neonUniforms.uSlashReveal,
+            uSwipeDir: neonUniforms.uSwipeDir,
+            uRevealProg: neonUniforms.uRevealProg,
             uCoreColor: { value: new THREE.Color(coreColor) },
             uGlowColor: { value: new THREE.Color(glowColor) },
             uIntensity: { value: intensity },
@@ -2484,6 +2659,9 @@
           fragmentShader: `
             uniform float uTime;
             uniform float uSpinBoost;
+            uniform float uSlashReveal;
+            uniform float uSwipeDir;
+            uniform float uRevealProg;
             uniform vec3 uCoreColor;
             uniform vec3 uGlowColor;
             uniform float uIntensity;
@@ -2492,16 +2670,20 @@
             varying vec2 vUv;
 
             void main() {
+              if (uSlashReveal < 0.005) discard;
               float edgeFade = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
+              float dirX = uSwipeDir >= 0.0 ? vUv.x : (1.0 - vUv.x);
+              float slashHead = smoothstep(uRevealProg + 0.06, uRevealProg - 0.18, dirX);
+              float leadGlint = exp(-pow(dirX - (uRevealProg - 0.05), 2.0) * 32.0) * 0.45;
               float crossDist = abs(vUv.y - 0.5) * 2.0;
-              float core = exp(-crossDist * crossDist * (14.0 - uSpinBoost * 4.5));
-              float halo = exp(-crossDist * crossDist * (2.8 - uSpinBoost * 0.7));
-              float travel = 0.72 + 0.28 * sin(vUv.x * 10.0 - uTime * (uSpeed + uSpinBoost * 2.8) + uPhase);
-              float hotspot = exp(-pow((vUv.x - 0.44), 2.0) * 7.5) * 0.65 + 0.55;
-              vec3 col = mix(uGlowColor, uCoreColor, clamp(core * 0.88 + uSpinBoost * 0.28, 0.0, 1.0));
-              float boost = uIntensity * (1.0 + uSpinBoost * 1.15);
-              float alpha = (core * 1.15 + halo * (0.52 + uSpinBoost * 0.35)) * edgeFade * travel * hotspot * boost;
-              gl_FragColor = vec4(col * (1.2 + core * 0.9 + uSpinBoost * 0.95), clamp(alpha, 0.0, 1.0));
+              float core = exp(-crossDist * crossDist * 14.0);
+              float halo = exp(-crossDist * crossDist * 3.0);
+              float travel = 0.78 + 0.22 * sin(vUv.x * 9.0 - uTime * (uSpeed + uSpinBoost * 2.2) * uSwipeDir + uPhase);
+              float hotspot = exp(-pow((vUv.x - 0.46), 2.0) * 6.5) * 0.45 + 0.55;
+              vec3 col = mix(uGlowColor, uCoreColor, clamp(core * 0.72 + leadGlint * 0.4, 0.0, 1.0));
+              float mediumGain = uIntensity * 0.56 * (0.75 + uSpinBoost * 0.55);
+              float alpha = (core * 0.92 + halo * 0.36 + leadGlint * core) * edgeFade * travel * hotspot * slashHead * uSlashReveal * mediumGain;
+              gl_FragColor = vec4(col * (0.92 + core * 0.48), clamp(alpha, 0.0, 0.82));
             }
           `,
           transparent: true,
@@ -2585,7 +2767,8 @@
       const floorGlowMat = new THREE.ShaderMaterial({
         uniforms: {
           uTime: neonUniforms.uTime,
-          uSpinBoost: neonUniforms.uSpinBoost
+          uSpinBoost: neonUniforms.uSpinBoost,
+          uSlashReveal: neonUniforms.uSlashReveal
         },
         vertexShader: `
           varying vec2 vUv;
@@ -2597,16 +2780,18 @@
         fragmentShader: `
           uniform float uTime;
           uniform float uSpinBoost;
+          uniform float uSlashReveal;
           varying vec2 vUv;
           void main() {
+            if (uSlashReveal < 0.005) discard;
             vec2 p = (vUv - 0.5) * 2.0;
             p.x *= 0.85;
             float r = length(p);
             float pool = exp(-r * r * 3.4);
-            float ring = exp(-pow(r - 0.58, 2.0) * 22.0) * 0.42;
+            float ring = exp(-pow(r - 0.58, 2.0) * 22.0) * 0.36;
             float breathe = 0.88 + 0.12 * sin(uTime * 1.8);
-            vec3 col = vec3(0.62, 0.90, 0.05) * (pool * 0.45 + ring) * breathe * (1.0 + uSpinBoost * 0.95);
-            float a = clamp((pool * 0.36 + ring * 0.58) * breathe * (1.0 + uSpinBoost * 0.45), 0.0, 0.88);
+            vec3 col = vec3(0.54, 0.78, 0.04) * (pool * 0.36 + ring) * breathe * (0.65 + uSpinBoost * 0.45);
+            float a = clamp((pool * 0.28 + ring * 0.42) * breathe * uSlashReveal, 0.0, 0.55);
             gl_FragColor = vec4(col, a);
           }
         `,
@@ -2619,7 +2804,7 @@
       floorPool.position.set(0, -0.04, 0.55);
       neonGroup.add(floorPool);
 
-      // Load 3D GLB Models (Spinnable GPU + Floor Reflection + Hover-Only Wings)
+      // Load 3D GLB Model (Spinnable GPU + Desktop Floor Reflection; video handles background shards)
       const dracoLoader = new DRACOLoader();
       dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
       const gltfLoader = new GLTFLoader();
@@ -2637,17 +2822,6 @@
       gpuMirrorPivot.scale.set(1, -0.65, 1);
       gpuMirrorPivot.quaternion.set(-INITIAL_QUAT.x, INITIAL_QUAT.y, -INITIAL_QUAT.z, INITIAL_QUAT.w);
       scene.add(gpuMirrorPivot);
-
-      const WING_LEFT_BASE_X = -5.55;
-      const WING_RIGHT_BASE_X = 5.55;
-
-      const leftWingPivot = new THREE.Group();
-      leftWingPivot.position.set(WING_LEFT_BASE_X, -0.25, -0.45);
-      scene.add(leftWingPivot);
-
-      const rightWingPivot = new THREE.Group();
-      rightWingPivot.position.set(WING_RIGHT_BASE_X, -0.25, -0.45);
-      scene.add(rightWingPivot);
 
       const gpuMaterials = [];
       const NEON_EMISSIVE_COLOR = new THREE.Color(0xb8f014);
@@ -2670,7 +2844,7 @@
         model.traverse((obj) => {
           if (obj.isMesh && obj.material) {
             obj.material.side = THREE.FrontSide;
-            obj.material.envMapIntensity = 1.25;
+            obj.material.envMapIntensity = 1.2;
             if (obj.material.metalness !== undefined) {
               obj.material.metalness = Math.max(obj.material.metalness, 0.72);
               obj.material.roughness = Math.min(obj.material.roughness, 0.34);
@@ -2690,7 +2864,7 @@
             if (obj.isMesh && obj.material) {
               const m = obj.material.clone();
               m.transparent = true;
-              m.opacity = 0.26;
+              m.opacity = 0.24;
               m.depthWrite = false;
               if (m.color) m.color.multiplyScalar(0.55);
               obj.material = m;
@@ -2700,41 +2874,21 @@
         }
       });
 
-      function styleWing(model, targetSize, rotY) {
-        normalizeModel(model, targetSize);
-        model.rotation.y = rotY;
-        model.traverse((obj) => {
-          if (obj.isMesh && obj.material) {
-            obj.material.side = THREE.FrontSide;
-            obj.material.envMapIntensity = 1.35;
-          }
-        });
-      }
-
-      gltfLoader.load(MODEL_BASE + 'wing-a-opt.glb', (gltf) => {
-        styleWing(gltf.scene, 3.2, 0.34);
-        leftWingPivot.add(gltf.scene);
-      });
-
-      gltfLoader.load(MODEL_BASE + 'wing-b-opt.glb', (gltf) => {
-        styleWing(gltf.scene, 3.2, -0.34);
-        rightWingPivot.add(gltf.scene);
-      });
-
       let isDragging = false;
       let lastX = 0;
       let lastY = 0;
       let velY = 0;
       let velX = 0;
       let spinGlow = 0;
+      let slashReveal = 0;
+      let revealProg = 0;
+      let swipeDir = 1.0;
       const targetQuat = INITIAL_QUAT.clone();
       const currentQuat = INITIAL_QUAT.clone();
       const WORLD_X = new THREE.Vector3(1, 0, 0);
       const WORLD_Y = new THREE.Vector3(0, 1, 0);
       const qDeltaX = new THREE.Quaternion();
       const qDeltaY = new THREE.Quaternion();
-      let wingLeftTargetX = WING_LEFT_BASE_X;
-      let wingRightTargetX = WING_RIGHT_BASE_X;
 
       function applyTrackballDelta(rotY, rotX) {
         if (Math.abs(rotY) > 1e-6) {
@@ -2781,20 +2935,6 @@
       });
 
       container.addEventListener('pointermove', (e) => {
-        const rect = container.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width;
-        if (nx < 0.25) {
-          wingLeftTargetX = WING_LEFT_BASE_X - 0.32;
-          wingRightTargetX = WING_RIGHT_BASE_X;
-        } else if (nx > 0.75) {
-          wingRightTargetX = WING_RIGHT_BASE_X + 0.32;
-          wingLeftTargetX = WING_LEFT_BASE_X;
-        } else {
-          const offset = (nx - 0.5) * 0.26;
-          wingLeftTargetX = WING_LEFT_BASE_X + offset;
-          wingRightTargetX = WING_RIGHT_BASE_X + offset;
-        }
-
         if (isDragging) {
           const dx = e.clientX - lastX;
           const dy = e.clientY - lastY;
@@ -2803,6 +2943,20 @@
           velY = dx * 0.0095;
           velX = dy * 0.0095;
           applyTrackballDelta(velY, velX);
+
+          // Set directional neon slash origin from swipe direction
+          if (Math.abs(dx) > 1.5) {
+            const nextDir = dx > 0 ? 1.0 : -1.0;
+            if (nextDir !== swipeDir) {
+              swipeDir = nextDir;
+              revealProg = Math.min(revealProg, 0.25);
+            }
+          }
+          const swipeMag = Math.hypot(dx, dy);
+          if (swipeMag > 1.0) {
+            revealProg = Math.min(1.22, revealProg + swipeMag * 0.014);
+            slashReveal = Math.min(1.0, slashReveal + 0.18);
+          }
         } else {
           container.style.cursor = isPointerOverGPU(e.clientX, e.clientY) ? 'grab' : 'default';
         }
@@ -2815,18 +2969,21 @@
       }
       container.addEventListener('pointerup', endDrag);
       container.addEventListener('pointercancel', endDrag);
-      container.addEventListener('pointerleave', () => {
-        endDrag();
-        wingLeftTargetX = WING_LEFT_BASE_X;
-        wingRightTargetX = WING_RIGHT_BASE_X;
-      });
+      container.addEventListener('pointerleave', endDrag);
+
+      // Tap-to-pop toggle for 8x H100 blade card on touch devices
+      const bladeCard = document.getElementById('bladeCard');
+      if (bladeCard) {
+        bladeCard.addEventListener('click', () => {
+          bladeCard.classList.toggle('popped');
+        });
+      }
 
       function updateCameraFraming() {
         const w = container.clientWidth;
         const h = Math.max(1, container.clientHeight);
         const aspect = w / h;
         camera.aspect = aspect;
-        // Pull back slightly on narrow portrait screens so the GPU + neon arcs stay well-proportioned
         if (aspect < 1.35) {
           const extraZ = (1.35 - aspect) * 4.2;
           camera.position.set(0, 1.32, 8.6 + extraZ);
@@ -2840,6 +2997,7 @@
       }
       updateCameraFraming();
 
+      const heroBgVideo = document.getElementById('heroBgVideo');
       let rafId = null;
       let isHeroVisible = true;
       let isTabVisible = !document.hidden;
@@ -2860,12 +3018,27 @@
           velX *= 0.945;
         }
 
-        // Total 3D angular spin energy -> fast charge-up, smooth neon afterglow decay
+        // Total 3D angular spin energy -> medium-intensity neon charge & directional slash reveal
         const angularSpeed = Math.hypot(velX, velY);
-        const spinEnergy = Math.min(1.0, angularSpeed * 26.0);
-        const lerpRate = spinEnergy > spinGlow ? 0.22 : 0.045;
+        const spinEnergy = Math.min(1.0, angularSpeed * 24.0);
+        const lerpRate = spinEnergy > spinGlow ? 0.2 : 0.045;
         spinGlow += (spinEnergy - spinGlow) * lerpRate;
+
+        if (spinEnergy > 0.04 || isDragging) {
+          revealProg = Math.min(1.22, revealProg + 0.055);
+          slashReveal += (1.0 - slashReveal) * 0.16;
+        } else {
+          slashReveal += (0.0 - slashReveal) * 0.038;
+          if (slashReveal < 0.015) {
+            slashReveal = 0;
+            revealProg = 0;
+          }
+        }
+
         neonUniforms.uSpinBoost.value = spinGlow;
+        neonUniforms.uSlashReveal.value = slashReveal;
+        neonUniforms.uSwipeDir.value = swipeDir;
+        neonUniforms.uRevealProg.value = revealProg;
 
         const hoverY = Math.sin(t * 1.55) * 0.03;
         gpuPivot.position.y = -0.68 + hoverY;
@@ -2873,46 +3046,51 @@
         gpuPivot.quaternion.copy(currentQuat);
 
         if (!isMobile) {
-          // Accurate horizontal-floor reflection of free 3D orientation
           gpuMirrorPivot.position.y = -1.86 - hoverY * 0.65;
           gpuMirrorPivot.quaternion.set(-currentQuat.x, currentQuat.y, -currentQuat.z, currentQuat.w);
         }
 
-        leftWingPivot.position.x += (wingLeftTargetX - leftWingPivot.position.x) * 0.09;
-        rightWingPivot.position.x += (wingRightTargetX - rightWingPivot.position.x) * 0.09;
-
-        // Reactive physical neon lights & reflections across GPU metal surfaces
-        const arcT = (Math.sin(t * (0.65 + spinGlow * 1.6)) * 0.5 + 0.5) * 0.64 + 0.18;
+        // Medium-intensity physical neon reflections across GPU metal surfaces
+        const arcT = swipeDir >= 0
+          ? Math.min(0.88, Math.max(0.12, revealProg * 0.78))
+          : Math.min(0.88, Math.max(0.12, 1.0 - revealProg * 0.78));
         const lp = mainCurve.getPoint(arcT);
         pulsePoint.position.set(lp.x, lp.y - 1.05, lp.z + 0.35);
-        pulsePoint.intensity = 4.2 + Math.sin(t * 2.4) * 0.9 + spinGlow * 12.0;
+        pulsePoint.intensity = 0.6 + slashReveal * (3.2 + spinGlow * 3.8);
 
-        neonUnderLight.intensity = 8.5 + Math.sin(t * 1.9) * 1.4 + spinGlow * 16.0;
+        neonUnderLight.intensity = 1.4 + slashReveal * (4.6 + spinGlow * 4.2);
 
-        // Orbiting specular neon light that glints off the rotating GPU bevels
-        const sweepAngle = t * 2.6 + spinGlow * 4.0;
+        const sweepAngle = t * 2.2 * swipeDir + spinGlow * 3.2;
         spinSweepLight.position.set(
           0.24 + Math.cos(sweepAngle) * 2.4,
-          -0.2 + Math.sin(sweepAngle * 0.7) * 1.1,
-          1.8 + Math.sin(sweepAngle) * 1.2
+          -0.2 + Math.sin(sweepAngle * 0.7) * 1.0,
+          1.8 + Math.sin(sweepAngle) * 1.1
         );
-        spinSweepLight.intensity = 1.2 + spinGlow * 14.0;
+        spinSweepLight.intensity = 0.3 + slashReveal * (2.6 + spinGlow * 5.2);
 
-        // Brighten GPU surface reflectivity & subtle lime neon sheen while spinning
+        // Medium GPU surface brightening & lime sheen while spinning
         for (let i = 0; i < gpuMaterials.length; i++) {
           const mat = gpuMaterials[i];
-          mat.envMapIntensity = 1.25 + spinGlow * 0.85;
+          mat.envMapIntensity = 1.2 + slashReveal * 0.45 + spinGlow * 0.35;
           if (mat.emissive) {
-            mat.emissiveIntensity = spinGlow * 0.26;
+            mat.emissiveIntensity = slashReveal * (0.04 + spinGlow * 0.14);
           }
         }
-        renderer.toneMappingExposure = 1.26 + spinGlow * 0.16;
+        renderer.toneMappingExposure = 1.18 + slashReveal * 0.08 + spinGlow * 0.06;
 
         renderer.render(scene, camera);
       }
 
       function syncLoop() {
-        if (isHeroVisible && isTabVisible && rafId === null) {
+        const active = isHeroVisible && isTabVisible;
+        if (heroBgVideo) {
+          if (active) {
+            heroBgVideo.play().catch(() => {});
+          } else {
+            heroBgVideo.pause();
+          }
+        }
+        if (active && rafId === null) {
           clock.getDelta();
           animate();
         }
