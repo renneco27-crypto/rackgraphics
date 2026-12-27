@@ -3277,23 +3277,27 @@
         const w = heroTextCanvas.width;
         const h = heroTextCanvas.height;
         heroTextCtx.clearRect(0, 0, w, h);
-        heroTextCtx.textAlign = 'center';
         heroTextCtx.textBaseline = 'middle';
-
-        // Kicker: BUILT FOR
-        heroTextCtx.fillStyle = '#e6e9ec';
-        heroTextCtx.font = '500 50px "JetBrains Mono", monospace';
-        heroTextCtx.fillText('B U I L T   F O R', w * 0.5, h * 0.14);
 
         // MASSIVE Headline: WHAT'S NEXT. (pure crisp white, spanning nearly full canvas width behind the GPU)
         heroTextCtx.save();
+        heroTextCtx.textAlign = 'center';
         heroTextCtx.shadowColor = 'rgba(0, 0, 0, 0.82)';
         heroTextCtx.shadowBlur = 52;
         heroTextCtx.shadowOffsetY = 16;
         heroTextCtx.fillStyle = '#ffffff';
         heroTextCtx.font = '400 475px "Bebas Neue", "Oswald", sans-serif';
+        const headlineW = heroTextCtx.measureText('WHAT’S NEXT.').width;
         heroTextCtx.fillText('WHAT’S NEXT.', w * 0.5, h * 0.57);
         heroTextCtx.restore();
+
+        // Kicker: BUILT FOR — left-aligned directly above the 'W' of WHAT'S NEXT.
+        const leftEdge = w * 0.5 - headlineW * 0.5;
+        heroTextCtx.textAlign = 'left';
+        heroTextCtx.fillStyle = '#e6e9ec';
+        heroTextCtx.font = '500 42px "JetBrains Mono", monospace';
+        heroTextCtx.fillText('B U I L T   F O R', leftEdge + 6, h * 0.17);
+
         heroTextTex.needsUpdate = true;
       }
       renderHeroTextCanvas();
